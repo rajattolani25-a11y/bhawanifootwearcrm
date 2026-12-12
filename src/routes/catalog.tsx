@@ -14,6 +14,7 @@ import { CatalogColourOptions } from "@/components/CatalogColourOptions";
 import { catalogSizeGroups, catalogSizeMatches } from "@/lib/catalog-size-options";
 import { CatalogCollectionFilters, type CatalogSort } from "@/components/CatalogCollectionFilters";
 import { CatalogProductGrid } from "@/components/CatalogProductGrid";
+import { CatalogPairRequestArt } from "@/components/CatalogPairRequestArt";
 import * as catalogApi from "@/lib/catalog.functions";
 import { CATALOG_ORDER_EVENT, readCatalogOrder, saveCatalogOrder, clearCatalogOrder, type PendingCatalogOrder, type OrderRequest } from "@/lib/catalog-order-recovery";
 import { catalogProductLink, catalogShareText } from "@/lib/catalog-share";
@@ -259,7 +260,8 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
       </div>
     </div>
   </section>;
-  const spotlightFirst = presentation.gallery_enabled && products.length > 0;
+  const spotlightProducts = list.filter(p => p.sizes.some(s => s.available));
+  const spotlightFirst = presentation.gallery_enabled && spotlightProducts.length > 0;
   const banner = data.hero ? <CatalogHero priority={!spotlightFirst} theme={presentation.theme ?? "studio"} hero={{ ...data.hero, motion: data.hero.motion && presentation.motion_enabled }} onAction={heroAction} fallback={introduction} /> : <BlurReveal enabled={presentation.motion_enabled}>{introduction}</BlurReveal>;
 
   return (
@@ -305,7 +307,7 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
 
       {sharedUnavailable && <p role="status" className="mx-auto max-w-6xl px-4 py-3 text-sm">This shared product is currently unavailable. Please browse the collection or contact the store.</p>}
       <main id="catalog-collection" className={styles["collection"]}>
-        {presentation.gallery_enabled && list.length > 0 && <CatalogSpotlight key={`${filter}-${fsize}-${fstyle}-${deferredQuery}`} products={list} categoryAccents={presentation.category_accents} motionEnabled={presentation.motion_enabled} onOpen={openProduct} />}
+        {spotlightFirst && <CatalogSpotlight key={`${filter}-${fsize}-${fstyle}-${deferredQuery}`} products={spotlightProducts} categoryAccents={presentation.category_accents} motionEnabled={presentation.motion_enabled} onOpen={openProduct} />}
         {(filter === "Men" || filter === "Women") && <Suspense fallback={<CatalogLoading compact label="Loading Showcase…" motionEnabled={presentation.motion_enabled} />}><CatalogShowcase key={filter} audience={filter === "Men" ? "men" : "women"} products={products} onProduct={openProduct} dark={dark} motionEnabled={presentation.motion_enabled} /></Suspense>}
         <CatalogPromotions offer={data.offer ?? null} products={products} department={filter} motionEnabled={presentation.motion_enabled} onProduct={openProduct} onShop={audience=>{setQ("");setFilter(audience === "men" ? "Men" : audience === "women" ? "Women" : "All");setFsize("All");setFstyle("All");window.requestAnimationFrame(()=>document.getElementById("catalog-products")?.scrollIntoView({behavior: presentation.motion_enabled && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto", block:"start"}));}} />
         <div className={styles["collectionHeader"]}>
@@ -324,12 +326,7 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
             <p>Tell us your size and the style you have in mind. We’ll help you find it.</p>
             <a className={styles["pairRequestButton"]} href={waTo(shop.phone, `Hello ${shop.name}, I couldn't find the footwear I was looking for in your catalogue. My preferred style is: ____. My size is: ____. My budget is: ____. Can you help me find a pair?`)!} target="_blank" rel="noreferrer">Tell us what you’re looking for <ArrowRight aria-hidden="true" /></a>
           </div>
-          <div className={styles["pairRequestArt"]} aria-hidden="true">
-            <div className={styles["pairRequestGlow"]} />
-            <svg className={styles["pairRequestShoe"]} viewBox="0 0 280 150" fill="none"><path d="M24 91c26 0 42-33 58-50 6-6 18-9 26-3l32 25c8 6 17 9 27 9h23c9 0 16 4 22 10l22 20c7 6 18 10 27 11 10 1 16 7 16 15 0 10-11 14-26 14H50c-21 0-38-10-38-25 0-13 5-26 12-26Z" stroke="currentColor" strokeWidth="4" strokeLinejoin="round"/><path d="m94 53 22 18m-3-29 23 19m-7-28 24 19M31 112h219" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg>
-            <div className={styles["pairRequestLid"]} />
-            <div className={styles["pairRequestBox"]}><span data-no-translate>{shop.name}</span></div>
-          </div>
+          <CatalogPairRequestArt shopName={shop.name} />
         </section>}
         <footer className={styles["footer"]}>
           <div><p data-no-translate>{shop.name}</p>{shop.address && <span data-no-translate>{shop.address}</span>}</div>

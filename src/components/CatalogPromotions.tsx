@@ -162,7 +162,7 @@ export function CatalogPromotions({
           return null;
         const eligible = campaign.productIds.flatMap((id) => {
           const p = productMap.get(id);
-          return p &&
+          return p && p.sizes.some(size => size.available) &&
             (campaign.audience === "all" || parseCategory(p.category).department === expected)
             ? [p]
             : [];
