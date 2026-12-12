@@ -555,7 +555,7 @@
 /* Golden Ticket shares the campaign controls and keeps featured pairs below the pass. */
 .ticket[data-gold="true"][data-phase][data-products] {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas: "label label" "copy pass" "photos photos" "when when" "action action";
+  grid-template-areas: var(--areas);
   background: radial-gradient(ellipse at 85% 32%, #ffeab8, transparent 45%), #fffbf1;
   color: #143e32;
   border-color: #dcc291;
@@ -575,45 +575,8 @@
   font: 700 clamp(14px, 4cqw, 23px)/1.2 system-ui;
   text-transform: none;
 }
-.ticket[data-gold="true"][data-phase] .when,
-.ticket[data-gold="true"][data-phase] .action { grid-column: 1 / -1; }
+.ticket[data-gold="true"][data-phase][data-custom] .action { grid-area: action; }
 .ticket[data-gold="true"] .action { background: #143e32; }
-.foil {
-  grid-area: pass;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  width: 98%;
-  min-height: clamp(82px, 24cqw, 150px);
-  margin-block: 15px;
-  padding: 10px 7%;
-  color: #452805;
-  background: linear-gradient(123deg,#b07318,#ffe69d 27%,#dfa53e 49%,#fff1b2 76%,#c38819);
-  border-radius: 6px;
-  outline: 1px solid #966213;
-  outline-offset: -5px;
-  transform: perspective(640px) rotateY(-13deg) rotate(-11deg);
-  box-shadow: 0 2px #9f660e, 0 5px #d79e3c, 0 14px 18px -6px #70450966;
-  text-shadow: 0 1px #fff2b3;
-}
-.foil svg { width: 22%; color: #8a5419; transform: rotate(12deg); }
-.foil > span {
-  flex: 1;
-  min-width: 0;
-  margin-left: 6%;
-  padding: 8% 0 8% 4%;
-  border-left: 2px dashed #86551a99;
-  overflow-wrap: anywhere;
-  font: 900 clamp(11px, 3.65cqw, 25px)/1.1 system-ui;
-}
-.foil small { display: block; margin-top: 5px; font: 600 11px/1.2 system-ui; }
-
-@keyframes goldSweep {
-  0% { transform: translateX(-100%); }
-  35%,100% { transform: translateX(100%); }
-}
 .swatch[data-layout="golden"] { align-items:center; background:#fff7e4; }
 .swatch[data-layout="golden"] > span {
   background: linear-gradient(120deg,#d6a23a,#ffeca2,#dda63f);
@@ -623,58 +586,21 @@
   border: none;
 }
 
-/* Vector artwork stays independent of the tappable coupon and its live text. */
-.stage {
-  grid-area: pass;
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  min-height: clamp(125px, 37cqw, 230px);
-  color: var(--spark, #db9116);
-}
-.stage .foil {
-  grid-area: 1 / 1;
-  background: var(--metal, linear-gradient(123deg,#b07318,#ffe69d 27%,#dfa53e 49%,#fff1b2 76%,#c38819));
-  outline-color: currentColor;
-  box-shadow: 0 3px var(--edge,#c48820), 0 16px 20px -8px #27170466;
-}
-.halo,.dust {
-  position:absolute;
-  width:115%;
-  height:115%;
-  pointer-events:none;
-  opacity:.65;
-}
-.dust {width:100%;height:100%;opacity:1}
-.dust i {position:absolute;inset:0;display:grid;justify-items:center}
-.dust i::before {
-  content:"";
-  width:clamp(5px,2cqw,13px);
-  aspect-ratio:1;
-  background:currentColor;
-  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
-}
-.dust i:nth-child(even)::before {scale:.55}
-.dust i:nth-child(3n)::before {margin-top:9%}
 [data-design="orbit"],.swatch[data-layout="orbit"] {
   --surface:radial-gradient(ellipse at 78% 48%,#34348b,#080f2c 65%);
-  --ink:#f5f9ff;--spark:#7dfaff;--edge:#598dc9;
-  --metal:linear-gradient(130deg,#829cef,#c8ffff 25%,#a89bff 59%,#c5faff);
+  --ink:#f5f9ff;--spark:#7dfaff;
 }
 [data-design="sprint"],.swatch[data-layout="sprint"] {
   --surface:linear-gradient(112deg,#1b201a 50%,#455327);
-  --ink:#fff;--spark:#d2ff46;--edge:#6e9210;
-  --metal:linear-gradient(125deg,#b1ec27,#efff94,#bdff22);
+  --ink:#fff;--spark:#d2ff46;
 }
 [data-design="rose"],.swatch[data-layout="rose"] {
   --surface:radial-gradient(circle at 76% 40%,#f69c9a,#fff1e9 58%);
-  --ink:#621732;--spark:#962444;--edge:#c76b64;
-  --metal:linear-gradient(140deg,#ffc6b7,#fff3dc,#f99695);
+  --ink:#621732;--spark:#962444;
 }
 [data-design="festive"],.swatch[data-layout="festive"] {
   --surface:radial-gradient(ellipse at 77% 45%,#bd4820,#761029 46%,#39051f);
-  --ink:#fff7da;--spark:#ffda72;--edge:#ca720d;
+  --ink:#fff7da;--spark:#ffda72;
 }
 .ticket[data-gold="true"][data-design][data-phase][data-products]:not([data-design="golden"]),
 .swatch:is([data-layout="festive"],[data-layout="rose"],[data-layout="orbit"],[data-layout="sprint"]) {
@@ -694,39 +620,118 @@
 .ticket[data-design]:not([data-design="golden"]) .badge::before {background:var(--spark)}
 .ticket[data-design]:not([data-design="golden"]) .action {background:var(--spark);color:#21111b;border:0}
 .ticket[data-design="rose"][data-gold] .action {color:white}
-.ticket[data-design="rose"] .foil {border-radius:50%;width:94%;min-height:clamp(105px,32cqw,200px);padding-inline:12%}
-.ticket[data-design="sprint"] .foil {border-radius:0;transform:skewX(-8deg)}
-.ticket[data-design="sprint"][data-products] .eyebrow {font:italic 900 clamp(21px,7cqw,40px)/1 system-ui;text-transform:uppercase}
-.ticket[data-design="orbit"] .foil {border-radius:24px}
-.ticket[data-design="orbit"] .halo {stroke-width:2}
-.ticket[data-design="festive"] .halo {opacity:.9;stroke-width:1.1}
-.ticket[data-design="festive"] .foil {border:2px solid #fff3b0}
-@media (prefers-reduced-motion:no-preference) {
-  .ticket[data-motion="true"] .stage {animation:passArrival 950ms cubic-bezier(.22,.8,.28,1)}
-  .ticket[data-motion="true"] .foil {animation:passFloat 4s ease-in-out infinite}
-  .ticket[data-motion="true"] .foil::after {
-    content:"";position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(112deg,transparent 35%,#fff9 48%,#fff2 51%,#fff8 54%,transparent 65%);
-    animation:goldSweep 4s .35s ease-in-out infinite backwards;
-  }
-  .ticket[data-motion="true"] .halo {animation:orbitTilt 5s ease-in-out infinite alternate}
-  .ticket[data-motion="true"]:is([data-design="festive"],[data-design="rose"]) .halo {animation:mandala 32s linear infinite}
-  .ticket[data-motion="true"][data-design="sprint"] .halo {animation:speed 2s ease-out infinite}
-  .ticket[data-motion="true"] .dust {animation:mandala 24s linear infinite reverse}
-  .ticket[data-motion="true"] .dust i::before {animation:flare 2.4s ease-out infinite}
-  .ticket[data-motion="true"] .dust i:nth-child(3n)::before {animation-delay:-.8s}
-  .ticket[data-motion="true"] .dust i:nth-child(even)::before {animation-delay:-1.6s}
-  .ticket[data-paused="true"] :is(.stage,.halo,.dust,.foil),
-  .ticket[data-paused="true"] .foil::after,
-  .ticket[data-paused="true"] .dust i::before {animation-play-state:paused!important}
+.art {grid-area:art;position:relative;pointer-events:none;display:grid;place-items:center;min-width:0}
+.art svg {width:100%;height:auto}
+.claim {
+  grid-area:pass;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+  gap:5px 12px;min-width:0;min-height:44px;padding:8px;background:none;
+  color:inherit;border:0;font:700 clamp(14px,4cqw,22px)/1.1 monospace;
+  overflow-wrap:anywhere;cursor:pointer;
 }
-@keyframes passArrival {
-  from {transform:perspective(660px) translateX(85%) rotateY(-72deg) rotate(28deg)}
-  70% {transform:perspective(660px) translateX(-3%) rotateY(9deg) rotate(-5deg)}
-  to {transform:perspective(660px) translateX(0) rotateY(0) rotate(0)}
+.claim small {display:flex;align-items:center;gap:4px;font:600 11px system-ui}
+.claim svg {width:13px;height:13px}
+.ticket[data-design] .eyebrow {text-wrap:balance}
+.ticket[data-design] .summary {min-width:0}
+.ticket[data-design] .action {align-self:center}
+
+/* Letterpress admission stub */
+.ticket[data-design="golden"] {
+  --areas:"label label" "copy art" "photos photos" "when when" "pass action";
 }
-@keyframes passFloat {50% {translate:0 -5px;rotate:4deg}}
-@keyframes mandala {to {transform:rotate(360deg)}}
-@keyframes orbitTilt {from {transform:rotate(-14deg)} to {transform:rotate(32deg)}}
-@keyframes speed {0% {transform:translateX(-12%);opacity:0} 40%{opacity:.65} 100%{transform:translateX(15%);opacity:0}}
-@keyframes flare {0%,100%{transform:scale(.3);opacity:0} 35%{transform:scale(1.35);opacity:1}}
+[data-design="golden"] .art {
+  justify-self:center;width:clamp(82px,26cqw,134px);aspect-ratio:1;
+  border-radius:50%;color:#734212;overflow:hidden;
+  background:linear-gradient(130deg,#9b5b09,#ffda77 32%,#fff6bc 42%,#cc8321 70%,#ffec92);
+  box-shadow:0 3px #925413,0 10px 15px #84460640;
+  border:4px double #986217;
+}
+[data-design="golden"] .art span {
+  width:88%;aspect-ratio:1;border-radius:50%;border:2px dotted;
+  display:grid;place-items:center;font:italic bold clamp(32px,11cqw,54px) Georgia;
+  letter-spacing:-.13em;padding-right:.13em;text-shadow:1px 1px #fff6bc;
+}
+[data-design="golden"] .art::after {content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#fffc,transparent 65%)}
+[data-design="golden"] .claim {
+  transform-origin:top;background:linear-gradient(100deg,#eebb50,#fff1a4,#e5ad37);
+  border-top:2px dashed #93601d;color:#493109;
+  mask:radial-gradient(circle at bottom,transparent 3px,black 3.5px) 0 0/12px 100%;
+}
+
+/* Planet and satellite */
+.ticket[data-design="orbit"] {
+  --areas:"label label" "art copy" "art pass" "photos photos" "when when" "action action";
+  --surface:radial-gradient(ellipse at 24% 50%,#373583,#080f2c 64%);
+}
+[data-design="orbit"] .art {
+  width:70%;justify-self:center;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 74% 30%,#23134d 23%,#5240b6 55%,#82fff7 73%,#4450ea);
+  box-shadow:0 0 24px #65bbff70,inset -4px 4px 10px #b2faff;
+}
+[data-design="orbit"] .art::before {
+  content:"";position:absolute;inset:34% -24%;border:2px solid #9bfcff;
+  border-top-color:transparent;border-radius:50%;transform:rotate(-28deg);
+}
+[data-design="orbit"] .art i {position:absolute;inset:-12%;border:1px solid #adcaff44;border-radius:50%}
+[data-design="orbit"] .art i::after {content:"";position:absolute;top:47%;left:-4px;width:9px;height:9px;background:white;box-shadow:0 0 12px cyan;border-radius:50%}
+.ticket[data-design="orbit"][data-products] .eyebrow {font:600 clamp(20px,6cqw,36px)/1.1 system-ui;letter-spacing:-.04em}
+[data-design="orbit"] .claim {border:1px solid #8dfaff88;border-radius:18px;color:#afffff}
+.ticket[data-design="orbit"] .action {border-radius:40px;width:65%;justify-self:center}
+
+/* Racing poster */
+.ticket[data-design="sprint"] {
+  --areas:"label label" "copy art" "photos photos" "when when" "pass action";
+  --surface:repeating-linear-gradient(116deg,transparent 0 12px,#ffffff09 12px 13px),#151913;
+}
+[data-design="sprint"] .art {color:var(--spark);width:80%;justify-self:center;filter:drop-shadow(-9px 0 #63792a)}
+.ticket[data-design="sprint"][data-products] .eyebrow {font:italic 950 clamp(23px,7.8cqw,44px)/.94 system-ui;text-transform:uppercase;letter-spacing:-.055em}
+.ticket[data-design="sprint"][data-products] .headline {font-size:clamp(18px,5.8cqw,32px);font-style:italic}
+[data-design="sprint"] .claim {border-left:5px solid var(--spark);justify-content:start}
+.ticket[data-design="sprint"] .action {transform:skewX(-10deg);border-radius:0;font-style:italic;text-transform:uppercase}
+
+/* Floral editorial */
+.ticket[data-design="rose"] {
+  --areas:"label label" "copy copy" "pass pass" "photos photos" "when when" "action action";
+  --surface:linear-gradient(120deg,#fff8ef,#ffdfd8 66%,#ecaba8);
+}
+[data-design="rose"] .art {position:absolute;grid-area:auto;right:-11%;top:9%;width:53%;color:#a23150;opacity:.66}
+.ticket[data-design="rose"][data-products] .eyebrow {font:italic 400 clamp(32px,11cqw,64px)/1 Georgia;max-width:70%}
+[data-design="rose"] .claim {justify-self:start;max-width:70%;border-bottom:1px solid;padding-inline:0;position:relative}
+.ticket[data-design="rose"][data-gold] .action {background:none;color:#731830;justify-self:start;width:auto;padding-left:0;text-decoration:underline;text-underline-offset:5px}
+
+/* Hanging festive lights */
+.ticket[data-design="festive"] {
+  --areas:"label label" "copy copy" "photos photos" "when when" "pass pass" "action action";
+  --surface:radial-gradient(ellipse at top,#b73618,#75112a 54%,#37061c);
+  outline:1px solid #ffdc7855;outline-offset:-6px;
+}
+[data-design="festive"] .art {position:absolute;grid-area:auto;inset:32px 0 auto;display:flex;justify-content:space-between;padding:0 6%}
+[data-design="festive"] .art i {width:1px;height:52px;background:#efbc56;transform-origin:top}
+[data-design="festive"] .art i:nth-child(2) {margin-right:auto;margin-left:8%;height:25px}
+[data-design="festive"] .art i:nth-child(3) {margin-left:auto;margin-right:8%;height:25px}
+[data-design="festive"] .art i::after {content:"";display:block;position:relative;top:100%;left:-7px;width:15px;height:21px;background:linear-gradient(90deg,#eca137,#fff4a1,#ed8918);border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 0 14px #ffb320}
+[data-design="festive"] .summary {width:72%;margin:auto;text-align:center;align-items:center}
+.ticket[data-design="festive"][data-products] .eyebrow {font:500 clamp(24px,7cqw,44px)/1.1 Georgia;text-transform:uppercase;letter-spacing:.045em}
+.ticket[data-design="festive"][data-products] .headline {font:700 clamp(23px,7.5cqw,48px)/1 Georgia}
+[data-design="festive"] .claim {justify-self:center;max-width:100%;border-block:1px solid #ffda7288;color:#ffdf8b}
+.ticket[data-design="festive"] .action {width:76%;justify-self:center;border-radius:30px 30px 5px 5px}
+
+@media(prefers-reduced-motion:no-preference){
+  [data-motion="true"][data-design="golden"] .claim {animation:unfold .85s ease-out}
+  [data-motion="true"][data-design="golden"] .art::after {animation:glint 4s infinite}
+  [data-motion="true"][data-design="orbit"] .art i {animation:revolve 6s linear infinite}
+  [data-motion="true"][data-design="sprint"] .art svg {animation:dash 3s infinite}
+  [data-motion="true"][data-design="rose"] .art svg {animation:bloom 6s ease-in-out infinite alternate}
+  [data-motion="true"][data-design="festive"] .art i {animation:sway 2s ease-in-out infinite alternate}
+  [data-motion="true"][data-design="festive"] .art i:nth-child(even){animation-delay:-1.4s}
+  .ticket[data-paused="true"] :is(.art svg,.art i,.claim),.ticket[data-paused="true"] .art::after {animation-play-state:paused!important}
+}
+@keyframes unfold {from{transform:perspective(360px) rotateX(-85deg)}70%{transform:perspective(360px) rotateX(12deg)}}
+@keyframes glint {from{transform:translateX(-110%)}45%,100%{transform:translateX(110%)}}
+@keyframes revolve {to{transform:rotate(360deg)}}
+@keyframes dash {0%{transform:translate(48%,-32%);opacity:0}15%{transform:translate(-6%,4%)}22%,87%{transform:none;opacity:1}100%{transform:translate(-38%,26%);opacity:0}}
+@keyframes bloom {from{transform:scale(.83) rotate(-12deg)}to{transform:scale(1.08) rotate(18deg)}}
+@keyframes sway {from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+.swatch[data-layout="orbit"] {background:radial-gradient(circle at 16% 50%,#161254 6%,#82efff 10%,transparent 11%),#0d1235}
+.swatch[data-layout="sprint"] {background:repeating-linear-gradient(116deg,#253024 0 6px,#171b14 6px 14px);font-style:italic}
+.swatch[data-layout="rose"] > span {font:italic 18px/1 Georgia}
+.swatch[data-layout="festive"] > span {font:14px/1 Georgia;letter-spacing:.08em}

@@ -282,39 +282,36 @@ export function CatalogOfferTicket({
           </button>
         </div>
         {golden && (
-          <div className={styles["stage"]} key={design}>
-            <svg aria-hidden="true" className={styles["halo"]} viewBox="-120 -100 240 200" fill="none" stroke="currentColor">
-              {design === "festive" || design === "rose" ?
-                Array.from({length: 24}, (_, i) => (
-                  <path key={i} transform={`rotate(${i * 15})`} d="M0 0 Q-33 -56 0 -99 Q33 -56 0 0 M0 -58 Q-10 -74 0 -88 Q10 -74 0 -58" />
-                )) : design === "sprint" ?
-                  Array.from({length: 9}, (_, i) => (
-                    <path key={i} transform={`translate(${i * 32 - 160} 0)`} d="M-22 -66 L12 0 L-22 66" strokeWidth="10" />
-                  )) :
-                  [0, 8, -8, 15].map(angle => <ellipse key={angle} transform={`rotate(${angle - 18})`} rx="118" ry="47" />)}
-            </svg>
-            <div className={styles["dust"]} aria-hidden="true">
-              {Array.from({length: 16}, (_, i) => (
-                <i key={i} style={{ transform: `rotate(${i * 22.5}deg)` }} />
-              ))}
+          <>
+            <div className={styles["art"]} key={design} aria-hidden="true">
+              {design === "golden" && <span>BF</span>}
+              {design === "orbit" && <i />}
+              {design === "sprint" && (
+                <svg viewBox="0 0 120 120" fill="currentColor">
+                  <path d="M66 4H112L67 45H105L11 117L43 63H12Z" />
+                </svg>
+              )}
+              {design === "rose" && (
+                <svg viewBox="-100 -100 200 200" fill="none" stroke="currentColor">
+                  {Array.from({ length: 13 }, (_, i) => (
+                    <path key={i} transform={`rotate(${i * 137}) scale(${1-i*.06})`}
+                      d="M0 30C-110 6-84-92-40-80Q-5-109 28-75C87-50 27 30 0 30Z" />
+                  ))}
+                </svg>
+              )}
+              {design === "festive" && [0,1,2,3].map(i => <i key={i} />)}
             </div>
-          <button
-            type="button"
-            className={styles["foil"]}
-            onClick={() => code ? void copyCode() : setOpen(true)}
-            disabled={busy}
-            aria-label={code ? `${copy.copy} ${code}` : copy.details}
-          >
-            <svg viewBox="0 0 40 80" aria-hidden="true">
-              <path fill="currentColor" d="M8 46C6 34-5 9 14 3Q37-3 36 21C35 36 24 39 26 46ZM9 51L27 51Q35 76 20 77Q5 77 9 51Z"/>
-              <path fill="none" stroke="#ffdf86" strokeWidth="3" d="M4 15l14 6 18-8M4 25l14 6 17-8M6 35l12 6 13-7M8 58l10 4 11-5M8 67l10 4 11-5"/>
-            </svg>
-            <span>
+            <button
+              className={styles["claim"]}
+              type="button"
+              onClick={() => code ? void copyCode() : setOpen(true)}
+              disabled={busy}
+              aria-label={code ? `${copy.copy} ${code}` : copy.details}
+            >
               <strong>{code || (phase === "advance" ? labels.upcoming : copy.label)}</strong>
-              {code && <small role="status">{copied ? copy.copied : copy.copy}</small>}
-            </span>
-          </button>
-          </div>
+              {code && <small role="status">{copied ? <Check /> : <Copy />}{copied ? copy.copied : copy.copy}</small>}
+            </button>
+          </>
         )}
         {custom ? (
           waitingForImage ? (
