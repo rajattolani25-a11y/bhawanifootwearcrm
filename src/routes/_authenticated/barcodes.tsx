@@ -71,7 +71,7 @@ function Barcodes() {
         const qrSvg = await QRCode.toString(code, { type: "svg", width: 256, margin: 4, errorCorrectionLevel: "M", color: { dark: "#000000ff", light: "#ffffffff" } });
         const qr = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(qrSvg);
         const meta = [categoryLabel(p.category), p.color, v.rack ? `Rack ${v.rack}` : ""].filter(Boolean).map(esc).join(" · ");
-        const html = `<div class="label"><div class="mid"><div style="min-width:0"><div class="brand">${esc(p.brand || "—")}</div><div class="art">${esc(p.article)}</div><div class="meta">${meta || "&nbsp;"}</div><div class="price"><b>Price ${esc(inr(p.selling_price))}</b></div></div><div class="size"><span>SIZE</span><b>${esc(v.size)}</b></div></div><div class="codes"><div>${svgFor(code)}</div><img src="${qr}" alt="QR"></div></div>`;
+        const html = `<div class="label"><div class="mid"><div style="min-width:0"><div class="brand">${esc(p.brand || "—")}</div><div class="art">${esc(p.article)}</div><div class="meta">${meta || "&nbsp;"}</div><div class="price"><b>MRP ${esc(inr(p.selling_price))}</b></div></div><div class="size"><span>SIZE</span><b>${esc(v.size)}</b></div></div><div class="codes"><div>${svgFor(code)}</div><img src="${qr}" alt="QR"></div></div>`;
         for (let i = 0; i < n; i++) labels.push(html);
       }
       void qc.invalidateQueries({queryKey:["stock-all"]});
@@ -95,7 +95,7 @@ function Barcodes() {
           <div key={p.id} className={`rounded-lg border bg-card p-3 ${p.product_variants.some(v => normalize(pick[v.id] ?? 0) > 0) ? "ring-1 ring-primary bg-primary/5" : ""}`}>
             <label className="mb-2 inline-flex items-center gap-2 text-xs font-medium"><input type="checkbox" checked={p.product_variants.length > 0 && p.product_variants.every(v => normalize(pick[v.id] ?? 0) > 0)} aria-label={`Select ${p.brand} ${p.article} labels`} onChange={e => { const checked = e.target.checked; setPick(prev => ({ ...prev, ...Object.fromEntries(p.product_variants.map(v => [v.id, checked ? Math.max(1, normalize(prev[v.id] ?? 0)) : 0])) })); }} />Select article</label>
             <div className="flex justify-between gap-2">
-              <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-widest text-primary">{p.brand}</p><p className="truncate font-semibold">{p.article}</p><p className="text-xs text-muted-foreground">Price {inr(p.selling_price)}{p.color ? ` · ${p.color}` : ""}</p></div>
+              <div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-widest text-primary">{p.brand}</p><p className="truncate font-semibold">{p.article}</p><p className="text-xs text-muted-foreground">MRP {inr(p.selling_price)}{p.color ? ` · ${p.color}` : ""}</p></div>
               <Button variant="link" size="sm" onClick={() => setPick((x) => ({ ...x, ...Object.fromEntries(p.product_variants.map((v) => [v.id, normalize(v.stock)])) }))}>Use stock qty</Button>
             </div>
             <div className="mt-2 flex flex-wrap gap-2">
