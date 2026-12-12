@@ -1,3 +1,4 @@
+import { CatalogLoading } from "@/components/CatalogLoading";
 import { useEffect, useRef, useState } from "react";
 import { readProductPhotos } from "@/lib/catalog-photo-intent";
 import { Button } from "./ui/button";
@@ -245,10 +246,8 @@ export function CatalogProductGallery({
           ))}
         </div>
       )}
-      {loading && (
-        <p role="status" className="text-xs text-muted-foreground">
-          Loading more photos…
-        </p>
+      {(loading || switching) && (
+        <CatalogLoading compact label={switching ? "Opening photo…" : "Loading more photos…"} motionEnabled={motionEnabled} />
       )}
       {failed && (
         <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">

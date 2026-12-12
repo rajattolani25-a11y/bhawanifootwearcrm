@@ -1,3 +1,4 @@
+import { CatalogLoading } from "@/components/CatalogLoading";
 import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -158,7 +159,7 @@ export function BargainSheet({
             <span>{t("Listed price")}</span>
             <strong>{inr(deal?.listed_price ?? product.price)}</strong>
           </p>
-          {loading && <p role="status">{t("Loading…")}</p>}
+          {(loading || busy) && <CatalogLoading compact label={t(busy ? "Checking…" : "Loading…")} motionEnabled={motionEnabled} />}
           {deal && (
             <>
               <div className={styles["counter"]}>

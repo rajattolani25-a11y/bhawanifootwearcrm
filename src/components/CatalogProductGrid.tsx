@@ -1,4 +1,5 @@
-import { memo } from "react";
+import { memo, useState } from "react";
+import { CatalogLoading } from "./CatalogLoading";
 import { ArrowRight, ShoppingBag } from "lucide-react";
 import type { CatalogProduct } from "@/lib/catalog.functions";
 import { inr } from "@/lib/modules";
@@ -9,10 +10,12 @@ export const CatalogProductGrid = memo(function CatalogProductGrid({
   products,
   onOpen,
   prioritizeFirst = true,
+  motionEnabled = true,
 }: {
   products: CatalogProduct[];
   onOpen: (product: CatalogProduct) => void;
   prioritizeFirst?: boolean;
+  motionEnabled?: boolean;
 }) {
   return (
     <div className={styles["productGrid"]}>
@@ -21,6 +24,7 @@ export const CatalogProductGrid = memo(function CatalogProductGrid({
           key={product.id}
           product={product}
           onOpen={onOpen}
+          motionEnabled={motionEnabled}
           priority={prioritizeFirst && index < 2}
         />
       ))}
@@ -32,11 +36,16 @@ const CatalogProductCard = memo(function CatalogProductCard({
   product: p,
   onOpen,
   priority,
+  motionEnabled,
 }: {
   product: CatalogProduct;
   onOpen: (product: CatalogProduct) => void;
   priority: boolean;
+  motionEnabled: boolean;
 }) {
+  const [photo, setPhoto] = useState<{ url: string; failed: boolean }>();
+  const failed = photo?.url === p.image && photo?.failed;
+  const loading = !!p.image && photo?.url !== p.image;
   const off = p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
   const available = p.sizes.filter((size) => size.available);
   return (
@@ -51,13 +60,20 @@ const CatalogProductCard = memo(function CatalogProductCard({
       aria-label={`${p.brand} ${p.article}`}
     >
       <div className={styles["productImage"]}>
-        {p.image ? (
+        {p.image && !failed ? (
           <img
             src={p.image}
             alt={`${p.brand} ${p.article}`}
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : "low"}
             decoding="async"
+            ref={(element) => {
+              if (element?.complete && photo?.url !== p.image) {
+                setPhoto({ url: (element.getAttribute("src") ?? element.src), failed: !element.naturalWidth });
+              }
+            }}
+            onLoad={(event) => setPhoto({ url: event.currentTarget.getAttribute("src") ?? event.currentTarget.src, failed: false })}
+            onError={(event) => setPhoto({ url: event.currentTarget.getAttribute("src") ?? event.currentTarget.src, failed: true })}
             width="500"
             height="500"
           />
@@ -67,6 +83,7 @@ const CatalogProductCard = memo(function CatalogProductCard({
             <span data-no-translate>{p.brand}</span>
           </div>
         )}
+        {loading && <div className={styles["photoLoading"]}><CatalogLoading compact label="Loading photo…" motionEnabled={motionEnabled} /></div>}
         {off > 0 && (
           <span className={styles["discount"]}>
             {off}% <span>OFF</span>

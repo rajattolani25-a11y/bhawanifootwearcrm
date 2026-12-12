@@ -1,3 +1,4 @@
+import { CatalogLoading } from "./CatalogLoading";
 import { decodeImage } from "@/lib/decode-image";
 import { BlurReveal } from "@/components/motion/blur-reveal";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -25,6 +26,7 @@ export function CatalogHero({
   const [visible, setVisible] = useState(true);
   const [activeTab, setActiveTab] = useState(true);
   const [image, setImage] = useState(hero.image);
+  const [readyImage, setReadyImage] = useState<string | null>(null);
   const workingImage = useRef<string | null>(null);
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const failed = failedImage !== null && (!workingImage.current || failedImage === hero.image);
@@ -32,7 +34,7 @@ export function CatalogHero({
     if (image === hero.image) {
       // Recover errors that happened before hydration attached onError.
       if (imageRef.current?.complete) {
-        if (imageRef.current.naturalWidth > 0) workingImage.current = image;
+        if (imageRef.current.naturalWidth > 0) { workingImage.current = image; setReadyImage(image); }
         else setFailedImage(hero.image);
       }
       return;
@@ -42,6 +44,7 @@ export function CatalogHero({
       if (!active) return;
       if (ready) {
         setFailedImage(null);
+        setReadyImage(hero.image);
         setImage(hero.image);
       } else {
         const path = (url: string) => url.split("?")[0];
@@ -85,6 +88,7 @@ export function CatalogHero({
         {!ivory && <span className={styles["spotlight"]} aria-hidden="true" />}
         <p className={styles["offer"]}>{heroOfferText(hero)}</p>
         <div className={styles["stage"]}>
+          {readyImage !== image && <div className={styles["imageLoading"]}><CatalogLoading compact label="Loading featured photo…" motionEnabled={hero.motion} /></div>}
           <img
             ref={imageRef}
             src={image}
@@ -97,6 +101,7 @@ export function CatalogHero({
             style={{ width: `${hero.image_scale}%` }}
             onLoad={() => {
               workingImage.current = image;
+              setReadyImage(image);
             }}
             onError={() => setFailedImage(hero.image)}
           />

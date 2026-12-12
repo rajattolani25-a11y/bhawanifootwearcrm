@@ -1,3 +1,4 @@
+import { CatalogLoading } from "@/components/CatalogLoading";
 import { useEffect, useRef, useState } from "react";
 import type { CatalogProduct } from "@/lib/catalog.functions";
 import { getCatalogShowcase } from "@/lib/catalog-showcase.functions";
@@ -147,9 +148,8 @@ export function CatalogShowcase({
             <DialogHeader>
               <DialogTitle>{title}</DialogTitle>
             </DialogHeader>
-            <p role="status">
-              {loading ? "Opening Showcase…" : "Showcase could not be opened. Please retry."}
-            </p>
+            {loading ? <CatalogLoading label="Opening Showcase…" motionEnabled={motionEnabled} /> :
+              <p role="status">Showcase could not be opened. Please retry.</p>}
             {loadError && (
               <button type="button" onClick={() => void openGallery()}>
                 Retry

@@ -1,3 +1,4 @@
+import { CatalogLoading } from "./CatalogLoading";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, ShoppingBag } from "lucide-react";
 import { decodeImage } from "@/lib/decode-image";
@@ -106,6 +107,7 @@ export function CatalogSpotlight({
       observer.disconnect();
     };
   }, []);
+  const [displayedImage, setDisplayedImage] = useState<string | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const touch = useRef<{ x: number; y: number } | null>(null);
   const { t } = useLang();
@@ -179,8 +181,13 @@ export function CatalogSpotlight({
         decoding="async"
         fetchPriority={featured ? "high" : "low"}
         draggable={false}
+        ref={(element) => {
+          if (featured && element?.complete && element.naturalWidth) setDisplayedImage(product.image);
+        }}
         onLoad={(event) => {
-          if (event.currentTarget.naturalWidth > 0) readyImages.current.add(product.image!);
+          if (!event.currentTarget.naturalWidth) return;
+          readyImages.current.add(product.image!);
+          if (featured) setDisplayedImage(product.image);
         }}
         onError={() => {
           readyImages.current.delete(product.image!);
@@ -222,6 +229,9 @@ export function CatalogSpotlight({
           {index + 1} / {pairs.length}
         </span>
       </div>
+      {current.image && displayedImage !== current.image && !failedImages[current.image] && (
+        <CatalogLoading compact label="Loading spotlight photo…" motionEnabled={motionEnabled} />
+      )}
       <div
         className={styles["stage"]}
         onTouchStart={(e) => {

@@ -1,3 +1,5 @@
+import { CatalogLoading } from "@/components/CatalogLoading";
+import { CatalogWelcome } from "@/components/CatalogWelcome";
 import { CatalogTermsLink, CatalogTermsAgreement } from "@/components/CatalogTerms";
 import { readCartCheckout, CART_PENDING_EVENT } from "@/lib/catalog-cart-checkout";
 import { CatalogDealDock } from "@/components/catalog-commerce/CatalogDealDock";
@@ -26,12 +28,12 @@ import { InterfaceMotion } from "@/components/motion/provider";
 import { BlurReveal } from "@/components/motion/blur-reveal";
 import { CatalogReservation } from "@/components/catalog-reservation";
 import reservationStyles from "@/components/catalog-reservation.module.css";
-import { createFileRoute } from "@tanstack/react-router";
+import { Await, createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 const CatalogShowcase = lazy(() => import("@/components/CatalogShowcase").then(module => ({ default: module.CatalogShowcase })));
 import { ArrowLeft, ArrowRight, Camera, Check, Clock, Globe, HelpCircle, Info, Share2, MapPin, MessageCircle, Moon, Package, Phone, Search, ShieldCheck, ShoppingBag, ShoppingCart, Sun, Store, Truck, X } from "lucide-react";
 import styles from "./catalog.module.css";
-import { PhotoSearch } from "@/components/PhotoSearch";
+
 import { CatalogProductGallery } from "@/components/CatalogProductGallery";
 import { CatalogHero } from "@/components/CatalogHero";
 import { checkCoupon, createBooking, getCatalog, trackOrder, type BookingResult, type CatalogProduct, type CatalogShop, type CatalogData, type Fulfillment, type TrackResult } from "@/lib/catalog.functions";
@@ -43,21 +45,25 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
+const PhotoSearch = lazy(() => import("@/components/PhotoSearch").then(module => ({ default: module.PhotoSearch })));
 const CatalogAbout = lazy(() => import("@/components/CatalogAbout").then(module => ({ default: module.CatalogAbout })));
 const loadCatalogCart = () => import("@/components/catalog-commerce/CatalogCart");
 const loadBargainSheet = () => import("@/components/catalog-commerce/BargainSheet");
 const CatalogCart = lazy(() => loadCatalogCart().then(module => ({ default: module.CatalogCart })));
 const BargainSheet = lazy(() => loadBargainSheet().then(module => ({ default: module.BargainSheet })));
 
-function CommerceLoading({ title, onClose }: { title: string; onClose: () => void }) {
+function CommerceLoading({ title, onClose, motionEnabled }: { title: string; onClose: () => void; motionEnabled: boolean }) {
   const { t } = useLang();
-  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent><DialogHeader><DialogTitle>{t(title)}</DialogTitle></DialogHeader><p role="status">{t("Loading…")}</p></DialogContent></Dialog>;
+  return <Dialog open onOpenChange={open => { if (!open) onClose(); }}><DialogContent><DialogHeader><DialogTitle>{t(title)}</DialogTitle></DialogHeader><CatalogLoading label={t("Loading…")} motionEnabled={motionEnabled} /></DialogContent></Dialog>;
 }
 
 export const Route = createFileRoute("/catalog")({
-  loader: () => getCatalog(),
-  head: ({ loaderData }) => {
-    const name = loaderData?.shop?.name || "Footwear Store";
+  loader: () => ({ catalogue: getCatalog() }),
+  pendingMs: 0,
+  pendingMinMs: 0,
+  pendingComponent: CataloguePending,
+  head: () => {
+    const name = "Bhawani Footwear";
     const title = `${name} — Footwear Catalog`;
     const desc = `See new footwear designs, prices and available sizes at ${name}. Visit the store, order for delivery or ask on WhatsApp.`;
     return { meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] };
@@ -83,8 +89,13 @@ function LangChip() {
   );
 }
 
+function CataloguePending() {
+  return <div className={styles["loadingPage"]}><CatalogLoading label="Loading catalogue…" /></div>;
+}
+
 function Catalog() {
-  return <CatalogView data={Route.useLoaderData()} />;
+  const { catalogue } = Route.useLoaderData();
+  return <Await promise={catalogue} fallback={<CataloguePending />}>{data => <CatalogView data={data} />}</Await>;
 }
 
 export function CatalogView({ data: initialData }: { data: CatalogData }) {
@@ -268,10 +279,11 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
       </header>
       {cartError && <p role="alert" className="px-4 py-2 text-sm">{cartError}<button className="ml-2 min-h-11 underline" onClick={()=>{try{localStorage.removeItem(CART_KEY);window.dispatchEvent(new Event(CART_EVENT));}catch{setCartError("Device storage is unavailable.");}}}>Clear cart</button></p>}
       {activeQuote && !open && !cartOpen && <CatalogDealDock deal={activeQuote} onDismiss={dismissQuote} onReview={()=>{const p=products.find(p=>p.id===activeQuote.product_id);if(p){setCheckoutSelection({productId:p.id,variantId:activeQuote.variant_id,reviewBargain:true});setRecoveryNonce(n=>n+1);setOpen(p);}else setActiveQuote(null);}}/>}
-      {cartOpen && <Suspense fallback={<CommerceLoading title="Your cart" onClose={()=>setCartOpen(false)}/>}><CatalogCart motionEnabled={presentation.motion_enabled} items={cart} products={products} shop={shop} onClose={()=>setCartOpen(false)} onTrack={ref=>{setCartOpen(false);setTrack(ref);}}/></Suspense>}
+      {cartOpen && <Suspense fallback={<CommerceLoading motionEnabled={presentation.motion_enabled} title="Your cart" onClose={()=>setCartOpen(false)}/>}><CatalogCart motionEnabled={presentation.motion_enabled} items={cart} products={products} shop={shop} onClose={()=>setCartOpen(false)} onTrack={ref=>{setCartOpen(false);setTrack(ref);}}/></Suspense>}
       {pendingCart && <div role="alert" className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 border-b px-4 py-3 text-sm"><p>{t("An earlier cart order response was not confirmed. Recover it before placing another order.")}</p><Button variant="outline" onClick={()=>setCartOpen(true)}>{t("Recover saved cart order")}</Button></div>}
       {pendingOrder && <div role="alert" className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 border-b px-4 py-3 text-sm"><p>An earlier order response was not confirmed. Recover it before placing another order.</p><Button variant="outline" onClick={() => { setRecoveryNonce(n=>n+1);setOpen(pendingOrder.product); }}>Recover saved order</Button></div>}
 
+      <CatalogWelcome shopName={shop.name} motionEnabled={presentation.motion_enabled} />
       {!spotlightFirst && banner}
 
       <div className={styles["discovery"]}>
@@ -289,12 +301,12 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
           </nav>
         </div>
       </div>
-      <PhotoSearch open={photo} onClose={() => setPhoto(false)} products={products} shopName={shop.name} lang={lang} waLink={(text) => waTo(shop.phone, text)} onPick={(p) => setOpen(p)} />
+      {photo && <Suspense fallback={<CommerceLoading motionEnabled={presentation.motion_enabled} title="Ask about a photo" onClose={() => setPhoto(false)} />}><PhotoSearch open={photo} onClose={() => setPhoto(false)} products={products} shopName={shop.name} lang={lang} waLink={(text) => waTo(shop.phone, text)} onPick={(p) => setOpen(p)} /></Suspense>}
 
       {sharedUnavailable && <p role="status" className="mx-auto max-w-6xl px-4 py-3 text-sm">This shared product is currently unavailable. Please browse the collection or contact the store.</p>}
       <main id="catalog-collection" className={styles["collection"]}>
         {presentation.gallery_enabled && list.length > 0 && <CatalogSpotlight key={`${filter}-${fsize}-${fstyle}-${deferredQuery}`} products={list} categoryAccents={presentation.category_accents} motionEnabled={presentation.motion_enabled} onOpen={openProduct} />}
-        {(filter === "Men" || filter === "Women") && <Suspense fallback={null}><CatalogShowcase key={filter} audience={filter === "Men" ? "men" : "women"} products={products} onProduct={openProduct} dark={dark} motionEnabled={presentation.motion_enabled} /></Suspense>}
+        {(filter === "Men" || filter === "Women") && <Suspense fallback={<CatalogLoading compact label="Loading Showcase…" motionEnabled={presentation.motion_enabled} />}><CatalogShowcase key={filter} audience={filter === "Men" ? "men" : "women"} products={products} onProduct={openProduct} dark={dark} motionEnabled={presentation.motion_enabled} /></Suspense>}
         <CatalogPromotions offer={data.offer ?? null} products={products} department={filter} motionEnabled={presentation.motion_enabled} onProduct={openProduct} onShop={audience=>{setQ("");setFilter(audience === "men" ? "Men" : audience === "women" ? "Women" : "All");setFsize("All");setFstyle("All");window.requestAnimationFrame(()=>document.getElementById("catalog-products")?.scrollIntoView({behavior: presentation.motion_enabled && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto", block:"start"}));}} />
         <div className={styles["collectionHeader"]}>
           <h2 id="catalog-products">Shop the collection</h2>
@@ -302,7 +314,7 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
         <CatalogCollectionFilters groups={sizeGroups} size={fsize} setSize={setFsize} sort={sort} setSort={setSort}
           styleGroups={styleGroups} selectedStyle={fstyle} setStyle={value => { setFstyle(value); setFsize("All"); }}
           onClear={() => { setFsize("All"); setFstyle("All"); setSort("default"); }} />
-        <CatalogProductGrid prioritizeFirst={!spotlightFirst && !data.hero} products={list} onOpen={openProduct} />
+        <CatalogProductGrid motionEnabled={presentation.motion_enabled} prioritizeFirst={!spotlightFirst && !data.hero} products={list} onOpen={openProduct} />
         {list.length === 0 && <div className={styles["empty"]}><Search aria-hidden="true" /><h3>No designs found.</h3><p>Try another search or category.</p><button onClick={resetFilters} data-no-translate>{copy.reset}</button></div>}
         {spotlightFirst && banner}
         <footer className={styles["footer"]}>
@@ -322,7 +334,7 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
         <button onClick={() => setHelp(true)}><HelpCircle aria-hidden="true" /><span data-no-translate>{copy.help}</span></button>
         <button onClick={() => setAbout(true)}><Info aria-hidden="true" /><span data-no-translate>{copy.aboutNav}</span></button>
       </nav>
-      {about && <Suspense fallback={<Dialog open onOpenChange={setAbout}><DialogContent><DialogHeader><DialogTitle data-no-translate>{copy.about}</DialogTitle></DialogHeader><p role="status">Loading…</p></DialogContent></Dialog>}><CatalogAbout shop={shop} onClose={() => setAbout(false)} /></Suspense>}
+      {about && <Suspense fallback={<Dialog open onOpenChange={setAbout}><DialogContent><DialogHeader><DialogTitle data-no-translate>{copy.about}</DialogTitle></DialogHeader><CatalogLoading label="Loading…" motionEnabled={presentation.motion_enabled} /></DialogContent></Dialog>}><CatalogAbout shop={shop} onClose={() => setAbout(false)} /></Suspense>}
       <Dialog open={help} onOpenChange={setHelp}>
         <DialogContent className={`${styles["dialog"]} sm:max-w-md`}>
           <DialogHeader><DialogTitle data-no-translate>{copy.help}</DialogTitle></DialogHeader>
@@ -335,7 +347,7 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
         </DialogContent>
       </Dialog>
       <ProductDialog key={`${open?.id ?? "none"}:${recoveryNonce}`} dark={dark} motionEnabled={presentation.motion_enabled} product={open} all={products} onPick={p=>{setCheckoutSelection(null);setOpen(p);}} shop={shop} offerCode={data.offer?.code ?? ""} cartItem={checkoutSelection} onQuote={rememberQuote} onDiscardDeal={dismissQuote} onClose={closeProduct} onTrack={(no) => { setOpen(null); setTrack(no); }} />
-      {track !== null && <TrackDialog initial={track} onClose={() => setTrack(null)} />}
+      {track !== null && <TrackDialog motionEnabled={presentation.motion_enabled} initial={track} onClose={() => setTrack(null)} />}
     </div>
   );
 }
@@ -499,7 +511,7 @@ export function ProductDialog({ product, all, onPick, shop, onClose, onTrack, of
   );
 
   return (<>
-    {bargainOpen && chosen && <Suspense fallback={<CommerceLoading title="Make an offer" onClose={()=>setBargainOpen(false)}/>}><BargainSheet motionEnabled={motionEnabled} product={product} variantId={chosen.id} onClose={()=>setBargainOpen(false)} onListedPrice={()=>{setDeal(null);setLastQuote(null);setDealExpiry(false);setBargainOpen(false);onDiscardDeal();}} onQuote={quote=>{setLastQuote(quote);onQuote(quote);}} onAccept={quote=>{setDeal(quote);setLastQuote(quote);setDealExpiry(false);setDisc(null);setCode("");setErr("");setBargainOpen(false);setTermsAccepted(false);setMethod(shop.booking ? "pickup" : shop.local ? "local" : "outside");setStep("method");}}/></Suspense>}
+    {bargainOpen && chosen && <Suspense fallback={<CommerceLoading motionEnabled={motionEnabled} title="Make an offer" onClose={()=>setBargainOpen(false)}/>}><BargainSheet motionEnabled={motionEnabled} product={product} variantId={chosen.id} onClose={()=>setBargainOpen(false)} onListedPrice={()=>{setDeal(null);setLastQuote(null);setDealExpiry(false);setBargainOpen(false);onDiscardDeal();}} onQuote={quote=>{setLastQuote(quote);onQuote(quote);}} onAccept={quote=>{setDeal(quote);setLastQuote(quote);setDealExpiry(false);setDisc(null);setCode("");setErr("");setBargainOpen(false);setTermsAccepted(false);setMethod(shop.booking ? "pickup" : shop.local ? "local" : "outside");setStep("method");}}/></Suspense>}
     {!bargainOpen && <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent data-product-motion={motionEnabled ? "on" : "off"} data-product-theme={dark ? "dark" : "light"} className={`${styles["dialog"]} ${styles["productModal"]} ${step === "view" ? styles["productDialog"] : commerce["checkout"]}`}>
         <DialogHeader className={step === "view" ? styles["productHeader"] : commerce["checkoutHeader"]}>{step === "view" && <button type="button" onClick={onClose} className={styles["productBack"]} aria-label={t("Back to catalog")}><ArrowLeft aria-hidden="true" className="h-5 w-5" /></button>}{step === "view" && <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer" className={styles["productShare"]} aria-label={t("Share product on WhatsApp")} title={t("Share product on WhatsApp")}><Share2 aria-hidden="true" className="h-5 w-5" /></a>}<DialogTitle>{step === "view" ? t("Product details") : <span data-no-translate>{label}</span>}</DialogTitle></DialogHeader>
@@ -586,10 +598,11 @@ export function ProductDialog({ product, all, onPick, shop, onClose, onTrack, of
           {disc && <CouponTicket code={disc.code} amount={disc.amount} onRemove={() => { couponRequest.current++; setDisc(null); setCode(""); }} />}
           {cErr && <p className="text-xs text-destructive">{cErr}</p>}
           {err && <p className="text-sm text-destructive">{err}</p>}
+          {(busy || couponBusy) && <CatalogLoading compact label={t("Please wait…")} motionEnabled={motionEnabled} />}
           <CatalogTermsAgreement shop={shop} checked={termsAccepted} onChange={setTermsAccepted} disabled={busy}/>
           <div className="flex gap-2"><Button variant="outline" onClick={() => setStep("method")} className="h-11 flex-1">Back</Button><Button disabled={busy || !valid || !termsAccepted || !!activeDeal && dealExpiry} onClick={() => void order()} className="h-11 flex-1">{busy ? "Please wait…" : "Place order"}</Button></div>
         </div>}
-        {step === "recover" && <div className="space-y-3 text-sm"><p>The order response was interrupted. Recover the original request to avoid booking the pair twice.</p><p data-no-translate>{name} · {mobile}</p>{err && <p role="alert" className="text-destructive">{err}</p>}<Button disabled={busy} onClick={() => void order(true)} className="h-11 w-full">{busy ? "Please wait…" : "Recover saved order"}</Button></div>}
+        {step === "recover" && <div className="space-y-3 text-sm">{busy && <CatalogLoading compact label={t("Please wait…")} motionEnabled={motionEnabled} />}<p>The order response was interrupted. Recover the original request to avoid booking the pair twice.</p><p data-no-translate>{name} · {mobile}</p>{err && <p role="alert" className="text-destructive">{err}</p>}<Button disabled={busy} onClick={() => void order(true)} className="h-11 w-full">{busy ? "Please wait…" : "Recover saved order"}</Button></div>}
 
         </div>}
         {step!=="view"&&quoteForTimer&&<footer className={commerce["footer"]}><DealTimer deal={quoteForTimer} onExpired={()=>setDealExpiry(true)}/></footer>}
@@ -598,7 +611,7 @@ export function ProductDialog({ product, all, onPick, shop, onClose, onTrack, of
   );
 }
 
-function TrackDialog({ initial, onClose }: { initial: string; onClose: () => void }) {
+function TrackDialog({ initial, onClose, motionEnabled }: { initial: string; onClose: () => void; motionEnabled: boolean }) {
   const [no, setNo] = useState(initial);
   const [mobile, setMobile] = useState("");
   const [busy, setBusy] = useState(false);
@@ -623,6 +636,7 @@ function TrackDialog({ initial, onClose }: { initial: string; onClose: () => voi
         <Input value={no} onChange={(e) => setNo(e.target.value.toUpperCase())} placeholder="Order no. (e.g. BK-1004-AB12)" className="h-11" />
         <Input value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="Mobile number" inputMode="numeric" maxLength={14} className="h-11" />
         {err && <p className="text-sm text-destructive">{err}</p>}
+        {busy && <CatalogLoading compact label="Checking order status…" motionEnabled={motionEnabled} />}
         <Button disabled={busy || no.trim().length < 4 || mobile.replace(/\D/g, "").length < 10} onClick={check} className="h-11">{busy ? "Please wait…" : "Check status"}</Button>
         {cartTrack && <div className="space-y-3"><p className="font-semibold" data-no-translate>{cartTrack.cart_no}</p>{cartTrack.orders.map(item=><article key={item.booking_no} className="rounded-lg border p-3 text-sm"><strong data-no-translate>{item.product}</strong><p><span>Size</span> {item.size} · <span data-no-translate>{item.color}</span></p><p>{STATUS_LABEL[item.status]??item.status}</p><p>{inr(item.price)} · <span data-no-translate>{item.booking_no}</span></p></article>)}</div>}
         {r && <div className="space-y-3 rounded-lg border p-4 text-sm">

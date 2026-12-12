@@ -59,17 +59,19 @@ export function useStock(options?: { activeOnly?: boolean; order?: "id" }) {
         if (expired.error) throw new Error("Order holds could not be refreshed. Retry before relying on stock: " + expired.error.message);
         lastExpiry=Date.now();
       }
-      const data = await fetchAll((a, b) =>
-        supabase
-          .from("products")
-          .select(
-            "id,brand,article,category,color,gender,status,catalog_visible,mrp,selling_price,created_at,image_url,product_variants(id,size,stock,damaged_stock,min_stock,rack,barcode,sku,label_code,created_at)",
-          )
-          .order("created_at", { ascending: false })
-          .order("id")
-          .range(a, b),
-      );
-      const { addSignedImages } = await import("@/lib/product-images");
+      const [data, { addSignedImages }] = await Promise.all([
+        fetchAll((a, b) =>
+          supabase
+            .from("products")
+            .select(
+              "id,brand,article,category,color,gender,status,catalog_visible,mrp,selling_price,created_at,image_url,product_variants(id,size,stock,damaged_stock,min_stock,rack,barcode,sku,label_code,created_at)",
+            )
+            .order("created_at", { ascending: false })
+            .order("id")
+            .range(a, b),
+        ),
+        import("@/lib/product-images"),
+      ]);
       return addSignedImages(data as unknown as Product[]);
     },
   });

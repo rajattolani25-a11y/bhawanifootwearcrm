@@ -462,3 +462,11 @@
     animation: none;
   }
 }
+
+.imageLoading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}

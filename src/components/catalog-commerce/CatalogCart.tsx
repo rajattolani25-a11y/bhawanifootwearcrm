@@ -1,3 +1,4 @@
+import { CatalogLoading } from "@/components/CatalogLoading";
 import { CatalogTermsAgreement } from "@/components/CatalogTerms";
 import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -300,6 +301,7 @@ export function CatalogCart({
               <DialogTitle className={styles["heading"]}>
                 {t(stage === "cart" ? "Your cart" : "Checkout")}
               </DialogTitle>
+              {(busy || couponBusy) && <CatalogLoading compact label={t("Please wait…")} motionEnabled={motionEnabled} />}
               {pending ? (
                 <section className="grid gap-3">
                   <p>

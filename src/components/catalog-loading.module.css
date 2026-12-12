@@ -1,0 +1,62 @@
+.loading {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  font-size: 0.875rem;
+}
+
+.loadingFootsteps {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 3rem;
+  color: #a24e37;
+}
+
+.loadingFootsteps svg {
+  width: 1rem;
+  height: 1.8rem;
+  transform: translateY(0.25rem) rotate(-20deg);
+  opacity: 0.65;
+}
+
+.loadingFootsteps svg:nth-child(2) {
+  transform: translateY(-0.35rem) rotate(18deg) scaleX(-1);
+  animation-delay: 0.32s;
+}
+
+.loadingFootsteps svg:nth-child(3) {
+  animation-delay: 0.64s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loading[data-animate="true"] .loadingFootsteps svg {
+    animation-name: catalogueFootstep;
+    animation-duration: 1.44s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+}
+
+@keyframes catalogueFootstep {
+  0%, 68%, 100% { opacity: 0.3; scale: 0.88; }
+  24%, 43% { opacity: 1; scale: 1; }
+}
+
+.loading[data-compact="true"] {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem 0;
+}
+
+.loading[data-compact="true"] .loadingFootsteps {
+  height: 1.55rem;
+  gap: 0.22rem;
+}
+
+.loading[data-compact="true"] svg {
+  width: 0.6rem;
+  height: 1.08rem;
+}
