@@ -3,24 +3,18 @@ import { ArrowRight, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import styles from "./catalog-welcome.module.css";
 
-const seenKey = "solestack-catalog-fullscreen-welcome-v1";
-let shownInDocument = false;
-
 export function CatalogWelcome({ shopName, motionEnabled }: { shopName: string; motionEnabled: boolean }) {
   const [visible, setVisible] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const { lang } = useLang();
 
   useEffect(() => {
-    const { search, hash } = window.location;
+    const { pathname, search, hash } = window.location;
     const params = new URLSearchParams(search);
     // Shared products and tracking links open their destination directly.
-    if (shownInDocument || hash || params.has("product") || params.has("track")) return;
-    try {
-      if (localStorage.getItem(seenKey)) return;
-    } catch {
-      // A storage-blocked browser can still show the intro once per document.
-    }
+    if (hash || params.has("product") || params.has("track")) return;
+    const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+    if (navigation?.type === "reload" && new URL(navigation.name).pathname === pathname) return;
     setVisible(true);
   }, []);
 
@@ -28,12 +22,6 @@ export function CatalogWelcome({ shopName, motionEnabled }: { shopName: string; 
     const element = dialog.current;
     if (!visible || !element || element.open) return;
     element.showModal();
-    shownInDocument = true;
-    try {
-      localStorage.setItem(seenKey, "1");
-    } catch {
-      // The document flag covers repeat navigation when storage is blocked.
-    }
   }, [visible]);
 
   function dismiss() {
