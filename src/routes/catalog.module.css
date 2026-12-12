@@ -113,32 +113,31 @@
 .cardAction svg { width: 16px; height: 16px; }
 .soldOutRibbon { position:absolute;top:13px;left:0;padding:7px 13px 7px 11px;border-radius:0 7px 7px 0;background:#a63e1e;color:#fff;font-size:11px;font-weight:700;letter-spacing:.05em;box-shadow:0 3px 10px #4b1a151c; }
 .soldOutAction { background:#172b3c;color:#fff; }
-.pairRequest { display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,.9fr);align-items:center;gap:18px;position:relative;isolation:isolate;overflow:hidden;min-height:410px;margin-top:56px;padding:clamp(28px,5vw,65px);border:1px solid #ad7649;border-radius:28px;background:radial-gradient(circle at 72% 45%,#77513e 0,#193248 39%,#0c2033 80%);color:#fff4e6;box-shadow:0 20px 50px #0b243324; }
-.pairRequest::before { content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(circle at 85% 46%,transparent 0 41px,#ffc6810c 42px 43px);pointer-events:none; }
-.pairRequest::after { content:"";position:absolute;inset:12px;border:1px solid #e5b57742;border-radius:18px;pointer-events:none; }
-.pairRequestCopy { max-width:600px;z-index:1; }
-.pairRequestEyebrow { margin-bottom:16px;color:#f8c98a;font-size:11px;font-weight:800;letter-spacing:.22em; }
-.pairRequestCopy h2 { max-width:580px;font:700 clamp(36px,4.4vw,62px)/1.03 var(--font-display, Georgia, serif);letter-spacing:-.045em;text-wrap:balance; }
-.pairRequestCopy h2 em { color:#f5ad67;font-style:italic; }
-.pairRequestCopy > p:not(.pairRequestEyebrow) { max-width:410px;margin-top:20px;color:#f4e0cd;font-size:15px;line-height:1.65; }
-.pairRequestButton { display:inline-flex;align-items:center;justify-content:space-between;gap:18px;min-height:54px;margin-top:27px;padding:14px 22px;border:1px solid #ffd096;border-radius:13px;background:linear-gradient(120deg,#e9a65a,#ffcf83);color:#172b3c;font-weight:800;text-decoration:none;box-shadow:0 9px 23px #ffb05a33;transition:transform 220ms ease,box-shadow 220ms ease; }
-.pairRequestButton:hover { transform:translateY(-2px);box-shadow:0 13px 28px #ffb05a55; }
-.pairRequestButton svg { width:19px;height:19px;flex-shrink:0; }
-.pairRequestScene { display:block;width:min(100%,510px);height:auto;overflow:visible;margin-inline:auto;filter:drop-shadow(0 18px 18px #0005); }
-.pairRequestFloatingShoe { transform:translateY(-49px);filter:drop-shadow(0 0 10px #f7bb68); }
-.pairRequestLidSvg,.pairRequestSparkles,.pairRequestTrail,.pairRequestLight { transform-box:fill-box;transform-origin:center; }
-@media (max-width:767px) { .pairRequest { grid-template-columns:1fr;gap:0;margin-top:36px;padding:32px 22px 12px;border-radius:19px;text-align:center; }.pairRequest::after { inset:8px;border-radius:12px; }.pairRequestCopy h2 { font-size:clamp(34px,9vw,48px); }.pairRequestCopy > p:not(.pairRequestEyebrow) { margin-inline:auto; }.pairRequestButton { width:100%; }.pairRequestScene { max-width:390px;margin-top:6px; } }
-@media (prefers-reduced-motion:no-preference) {
-  .store[data-motion="true"] .pairRequestFloatingShoe { animation:pairRise 5.5s ease-in-out infinite; }
-  .store[data-motion="true"] .pairRequestLidSvg { animation:pairLid 5.5s ease-in-out infinite; }
-  .store[data-motion="true"] .pairRequestSparkles { animation:pairTwinkle 3.2s ease-in-out infinite; }
-  .store[data-motion="true"] .pairRequestTrail { animation:pairTrail 5.5s ease-in-out infinite; }
-  .store[data-motion="true"] .pairRequestLight { animation:pairLight 5.5s ease-in-out infinite; }
-  @keyframes pairRise { 0%,100% { transform:translateY(-43px);opacity:.8; } 45%,60% { transform:translateY(-64px);opacity:1; } }
-  @keyframes pairLid { 0%,100% { transform:translateY(1px) rotate(0); } 45%,60% { transform:translate(-6px,-11px) rotate(-3deg); } }
-  @keyframes pairTwinkle { 0%,100% { opacity:.45;transform:scale(.92); } 50% { opacity:1;transform:scale(1.08); } }
-  @keyframes pairTrail { 0%,100% { opacity:.32; } 45%,65% { opacity:.85; } }
-  @keyframes pairLight { 0%,100% { opacity:.65;transform:scale(.92); } 45%,60% { opacity:1;transform:scale(1.08); } }
+.pairRequest {
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid var(--catalog-line);
+}
+.pairRequest h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+.pairRequest p {
+  max-width: 56ch;
+  margin-top: 6px;
+  color: var(--catalog-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.pairRequestButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 4px;
+  color: var(--catalog-accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
 }
 .empty { display: flex; align-items: center; flex-direction: column; gap: 10px; padding: 70px 20px; text-align: center; }
 .empty > svg { color: var(--catalog-muted); }

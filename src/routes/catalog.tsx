@@ -14,7 +14,6 @@ import { CatalogColourOptions } from "@/components/CatalogColourOptions";
 import { catalogSizeGroups, catalogSizeMatches } from "@/lib/catalog-size-options";
 import { CatalogCollectionFilters, type CatalogSort } from "@/components/CatalogCollectionFilters";
 import { CatalogProductGrid } from "@/components/CatalogProductGrid";
-import { CatalogPairRequestArt } from "@/components/CatalogPairRequestArt";
 import * as catalogApi from "@/lib/catalog.functions";
 import { CATALOG_ORDER_EVENT, readCatalogOrder, saveCatalogOrder, clearCatalogOrder, type PendingCatalogOrder, type OrderRequest } from "@/lib/catalog-order-recovery";
 import { catalogProductLink, catalogShareText } from "@/lib/catalog-share";
@@ -320,13 +319,9 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
         {list.length === 0 && <div className={styles["empty"]}><Search aria-hidden="true" /><h3>No designs found.</h3><p>Try another search or category.</p><button onClick={resetFilters} data-no-translate>{copy.reset}</button></div>}
         {spotlightFirst && banner}
         {shop.phone && <section className={styles["pairRequest"]} aria-labelledby="pair-request-title">
-          <div className={styles["pairRequestCopy"]}>
-            <p className={styles["pairRequestEyebrow"]}>A LITTLE HELP FROM OUR STORE</p>
-            <h2 id="pair-request-title">Your next pair might not be here. <em>Yet.</em></h2>
-            <p>Tell us your size and the style you have in mind. We’ll help you find it.</p>
-            <a className={styles["pairRequestButton"]} href={waTo(shop.phone, `Hello ${shop.name}, I couldn't find the footwear I was looking for in your catalogue. My preferred style is: ____. My size is: ____. My budget is: ____. Can you help me find a pair?`)!} target="_blank" rel="noreferrer">Tell us what you’re looking for <ArrowRight aria-hidden="true" /></a>
-          </div>
-          <CatalogPairRequestArt shopName={shop.name} />
+            <h2 id="pair-request-title">Looking for a specific style or size?</h2>
+            <p>Share your preferred style and size with us. We’ll check availability and suggest suitable options.</p>
+            <a className={styles["pairRequestButton"]} href={waTo(shop.phone, `Hello ${shop.name}, I couldn't find the footwear I was looking for in your catalogue. My preferred style is: ____. My size is: ____. My budget is: ____. Can you help me find a pair?`)!} target="_blank" rel="noreferrer">Enquire on WhatsApp</a>
         </section>}
         <footer className={styles["footer"]}>
           <div><p data-no-translate>{shop.name}</p>{shop.address && <span data-no-translate>{shop.address}</span>}</div>
