@@ -48,6 +48,7 @@ const CatalogProductCard = memo(function CatalogProductCard({
   const loading = !!p.image && photo?.url !== p.image;
   const off = p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
   const available = p.sizes.filter((size) => size.available);
+  const soldOut = available.length === 0;
   return (
     <button
       onClick={() => onOpen(p)}
@@ -84,12 +85,13 @@ const CatalogProductCard = memo(function CatalogProductCard({
           </div>
         )}
         {loading && <div className={styles["photoLoading"]}><CatalogLoading compact label="Loading photo…" motionEnabled={motionEnabled} /></div>}
-        {off > 0 && (
+        {soldOut && <span className={styles["soldOutRibbon"]}>Sold out</span>}
+        {!soldOut && off > 0 && (
           <span className={styles["discount"]}>
             {off}% <span>OFF</span>
           </span>
         )}
-        {p.few_left && <span className={styles["limited"]}>Few sizes left</span>}
+        {!soldOut && p.few_left && <span className={styles["limited"]}>Few sizes left</span>}
       </div>
       <div className={styles["productInfo"]}>
         <p className={styles["brand"]} data-no-translate>
@@ -113,8 +115,8 @@ const CatalogProductCard = memo(function CatalogProductCard({
               : "—"}
           </span>
         </div>
-        <span className={styles["cardAction"]}>
-          <span>{available.length ? "Choose size" : "Out of stock"}</span>
+        <span className={`${styles["cardAction"]} ${soldOut ? styles["soldOutAction"] : ""}`}>
+          <span>{soldOut ? "Request this pair" : "Choose size"}</span>
           <ArrowRight aria-hidden="true" />
         </span>
       </div>

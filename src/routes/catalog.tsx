@@ -317,6 +317,20 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
         <CatalogProductGrid motionEnabled={presentation.motion_enabled} prioritizeFirst={!spotlightFirst && !data.hero} products={list} onOpen={openProduct} />
         {list.length === 0 && <div className={styles["empty"]}><Search aria-hidden="true" /><h3>No designs found.</h3><p>Try another search or category.</p><button onClick={resetFilters} data-no-translate>{copy.reset}</button></div>}
         {spotlightFirst && banner}
+        {shop.phone && <section className={styles["pairRequest"]} aria-labelledby="pair-request-title">
+          <div className={styles["pairRequestCopy"]}>
+            <p className={styles["pairRequestEyebrow"]}>A LITTLE HELP FROM OUR STORE</p>
+            <h2 id="pair-request-title">Your next pair might not be here. <em>Yet.</em></h2>
+            <p>Tell us your size and the style you have in mind. We’ll help you find it.</p>
+            <a className={styles["pairRequestButton"]} href={waTo(shop.phone, `Hello ${shop.name}, I couldn't find the footwear I was looking for in your catalogue. My preferred style is: ____. My size is: ____. My budget is: ____. Can you help me find a pair?`)!} target="_blank" rel="noreferrer">Tell us what you’re looking for <ArrowRight aria-hidden="true" /></a>
+          </div>
+          <div className={styles["pairRequestArt"]} aria-hidden="true">
+            <div className={styles["pairRequestGlow"]} />
+            <svg className={styles["pairRequestShoe"]} viewBox="0 0 280 150" fill="none"><path d="M24 91c26 0 42-33 58-50 6-6 18-9 26-3l32 25c8 6 17 9 27 9h23c9 0 16 4 22 10l22 20c7 6 18 10 27 11 10 1 16 7 16 15 0 10-11 14-26 14H50c-21 0-38-10-38-25 0-13 5-26 12-26Z" stroke="currentColor" strokeWidth="4" strokeLinejoin="round"/><path d="m94 53 22 18m-3-29 23 19m-7-28 24 19M31 112h219" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg>
+            <div className={styles["pairRequestLid"]} />
+            <div className={styles["pairRequestBox"]}><span data-no-translate>{shop.name}</span></div>
+          </div>
+        </section>}
         <footer className={styles["footer"]}>
           <div><p data-no-translate>{shop.name}</p>{shop.address && <span data-no-translate>{shop.address}</span>}</div>
           <div className={styles["footerActions"]}>
@@ -422,6 +436,8 @@ export function ProductDialog({ product, all, onPick, shop, onClose, onTrack, of
   const wa = waTo(shop.phone, enquiryText(lang, shop.name, label, chosen?.size ?? ""));
   const canOrder = shop.booking || shop.local || shop.outside;
   const hasStock = product.sizes.some(s => s.available);
+  const needsRequest = !hasStock || !!chosen && !chosen.available;
+  const requestWa = waTo(shop.phone, `Hello ${shop.name}, I saw ${label} in your catalogue. ${chosen ? `I am looking for size ${chosen.size}.` : "Could you help me find this pair?"} Please let me know if you can arrange it or suggest a similar style.`);
   function startOrder() {
     if (!canOrder || !hasStock || invalidDeal) return;
     if (!chosen?.available) {
@@ -525,13 +541,14 @@ export function ProductDialog({ product, all, onPick, shop, onClose, onTrack, of
           <p className="text-sm text-muted-foreground"><span>{categoryLabel(product.category)}</span>{product.color && <> · <span data-no-translate>{product.color}</span></>}</p>
           <div className={styles["priceOfferRow"]}>
             <p className={styles["detailPrice"]}><span className="font-display text-2xl font-bold">{inr(product.price)}</span>{product.mrp > product.price && <span className="ml-2 text-sm text-muted-foreground line-through">{inr(product.mrp)}</span>}</p>
-            {product.bargain_enabled && canOrder && hasStock && <button className={styles["priceOfferButton"]} aria-label={t("Make an offer")} title={t("Make an offer")} type="button" onPointerEnter={()=>{void loadBargainSheet().catch(()=>{});}} onFocus={()=>{void loadBargainSheet().catch(()=>{});}} onTouchStart={()=>{void loadBargainSheet().catch(()=>{});}} onClick={()=>{if(!chosen){setNeedsSize(true);sizesRef.current?.scrollIntoView({block:"center"});sizesRef.current?.focus({preventScroll:true});}else setBargainOpen(true);}}><span>{t("Make an offer")}</span><ArrowRight aria-hidden="true" className="h-4 w-4"/><HotOfferBadge motionEnabled={motionEnabled}/></button>}
+            {product.bargain_enabled && canOrder && hasStock && chosen?.available !== false && <button className={styles["priceOfferButton"]} aria-label={t("Make an offer")} title={t("Make an offer")} type="button" onPointerEnter={()=>{void loadBargainSheet().catch(()=>{});}} onFocus={()=>{void loadBargainSheet().catch(()=>{});}} onTouchStart={()=>{void loadBargainSheet().catch(()=>{});}} onClick={()=>{if(!chosen){setNeedsSize(true);sizesRef.current?.scrollIntoView({block:"center"});sizesRef.current?.focus({preventScroll:true});}else setBargainOpen(true);}}><span>{t("Make an offer")}</span><ArrowRight aria-hidden="true" className="h-4 w-4"/><HotOfferBadge motionEnabled={motionEnabled}/></button>}
           </div>
           <section ref={sizesRef} tabIndex={-1} className={styles["detailSizes"]} data-attention={needsSize && !chosen} aria-label={t("Choose size")}>
             <p className="mb-2 text-sm font-semibold">Choose size</p>
             <div className="flex flex-wrap gap-2">
-              {product.sizes.map((s) => <button key={s.id} disabled={!s.available} aria-pressed={size === s.id} onClick={() => { setSize(s.id); setNeedsSize(false); }} className={`min-w-12 rounded-md border px-3 py-2 text-sm font-semibold ${!s.available ? "cursor-not-allowed text-muted-foreground/40 line-through" : size === s.id ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>{s.size}</button>)}
+              {product.sizes.map((s) => <button key={s.id} type="button" aria-label={`Size ${s.size}${s.available ? "" : ", sold out; request this size"}`} aria-pressed={size === s.id} onClick={() => { setSize(s.id); setNeedsSize(false); }} className={`min-w-12 rounded-md border px-3 py-2 text-sm font-semibold ${size === s.id ? "border-primary bg-primary text-primary-foreground" : s.available ? "bg-card" : styles["soldOutSize"]}`}>{s.size}</button>)}
             </div>
+            {chosen && !chosen.available && <p className={styles["sizeRequestNote"]}>Size {chosen.size} is sold out. Send a request or explore a similar pair below.</p>}
           </section>
           {catalogDescription(product.description) && <section className="space-y-2 rounded-xl border bg-muted/30 p-4">
             <h3 className="text-sm font-semibold">Product description</h3>
@@ -556,14 +573,16 @@ export function ProductDialog({ product, all, onPick, shop, onClose, onTrack, of
           <div className={styles["actionSummary"]}>
             <div className={styles["actionSummaryCopy"]}>
             <strong>{inr(activeDeal?.price ?? product.price)}</strong>
-            <span role="status">{!hasStock ? t("Out of stock") : chosen ? <><span>{t("Size")}</span> <span data-no-translate>{chosen.size}</span> <span>{t("selected")}</span></> : t(canOrder ? "Select a size to continue" : "Choose a size (optional)")}</span>
+            <span role="status">{needsRequest ? chosen ? `Size ${chosen.size} sold out` : "Currently sold out" : chosen ? <><span>{t("Size")}</span> <span data-no-translate>{chosen.size}</span> <span>{t("selected")}</span></> : t(canOrder ? "Select a size to continue" : "Choose a size (optional)")}</span>
             </div>
-            {canOrder && <button type="button" className={styles["addCartAction"]} onClick={()=>{if(!chosen?.available){setNeedsSize(true);sizesRef.current?.focus();return;}try{addToCart({productId:product.id,variantId:chosen.id,...(activeDeal?{deal:activeDeal}:{})});toast.success(t("Added to cart"));}catch(e){toast.error(t((e as Error).message));}}} disabled={!hasStock}><ShoppingCart aria-hidden="true" className="h-[18px] w-[18px]"/><span>{t("Add to cart")}</span></button>}
+            {canOrder && !needsRequest && <button type="button" className={styles["addCartAction"]} onClick={()=>{if(!chosen?.available){setNeedsSize(true);sizesRef.current?.focus();return;}try{addToCart({productId:product.id,variantId:chosen.id,...(activeDeal?{deal:activeDeal}:{})});toast.success(t("Added to cart"));}catch(e){toast.error(t((e as Error).message));}}}><ShoppingCart aria-hidden="true" className="h-[18px] w-[18px]"/><span>{t("Add to cart")}</span></button>}
           </div>
 
           <div className={styles["actionButtons"]}>
-            {wa && <Button asChild variant="outline" className={styles["whatsappAction"]}><a href={wa} target="_blank" rel="noreferrer" aria-label={t("Ask on WhatsApp & visit store")}><MessageCircle aria-hidden="true" /><span>WhatsApp</span></a></Button>}
-            {canOrder && <Button type="button" disabled={!hasStock || invalidDeal} onClick={startOrder} className={styles["orderAction"]}><span>{t(hasStock ? "Get this pair" : "Out of stock")}</span><ArrowRight aria-hidden="true" /></Button>}
+            {needsRequest ? requestWa && <Button asChild className={styles["requestAction"]}><a href={requestWa} target="_blank" rel="noreferrer"><span>{chosen ? "Request my size" : "Request this pair"}</span><ArrowRight aria-hidden="true" /></a></Button> : <>
+              {wa && <Button asChild variant="outline" className={styles["whatsappAction"]}><a href={wa} target="_blank" rel="noreferrer" aria-label={t("Ask on WhatsApp & visit store")}><MessageCircle aria-hidden="true" /><span>WhatsApp</span></a></Button>}
+              {canOrder && <Button type="button" disabled={invalidDeal} onClick={startOrder} className={styles["orderAction"]}><span>{t("Get this pair")}</span><ArrowRight aria-hidden="true" /></Button>}
+            </>}
           </div>
         </footer>}
         {step !== "view" && <div className={commerce["checkoutBody"]}>

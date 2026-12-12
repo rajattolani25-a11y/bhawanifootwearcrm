@@ -111,6 +111,26 @@
 .sizeChips > span { display: inline-flex; justify-content: center; min-width: 22px; padding: 2px 4px; border-radius: 4px; background: var(--catalog-image); color: var(--catalog-ink); font-size: 11px; }
 .cardAction { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-top: 13px; padding:10px; border-radius:10px; background:var(--catalog-tint); color: var(--catalog-accent); font-size: 12px; font-weight: 600; }
 .cardAction svg { width: 16px; height: 16px; }
+.soldOutRibbon { position:absolute;top:13px;left:0;padding:7px 13px 7px 11px;border-radius:0 7px 7px 0;background:#a63e1e;color:#fff;font-size:11px;font-weight:700;letter-spacing:.05em;box-shadow:0 3px 10px #4b1a151c; }
+.soldOutAction { background:#172b3c;color:#fff; }
+.pairRequest { display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.85fr);align-items:center;gap:24px;position:relative;isolation:isolate;overflow:hidden;min-height:350px;margin-top:56px;padding:clamp(26px,5vw,64px);border-radius:26px;background:radial-gradient(circle at 80% 50%,#fbe3c8 0,transparent 38%),#f8f0e6;color:#15283a; }
+.pairRequest::before { content:"";position:absolute;inset:auto -8% -55% 30%;height:220px;border:16px dashed #ae684132;border-radius:50%;transform:rotate(-16deg);z-index:-1; }
+.pairRequestCopy { max-width:600px;z-index:1; }
+.pairRequestEyebrow { margin-bottom:12px;color:#a74824;font-size:11px;font-weight:800;letter-spacing:.2em; }
+.pairRequestCopy h2 { max-width:590px;font:700 clamp(32px,4vw,58px)/1.08 var(--font-display);letter-spacing:-.045em; }
+.pairRequestCopy h2 em { color:#b44b27; }
+.pairRequestCopy > p:not(.pairRequestEyebrow) { max-width:410px;margin-top:17px;font-size:15px;line-height:1.55; }
+.pairRequestButton { display:inline-flex;align-items:center;justify-content:space-between;gap:18px;min-height:52px;margin-top:25px;padding:13px 20px;border-radius:12px;background:#172b3c;color:#fff;font-weight:700;text-decoration:none;box-shadow:0 8px 18px #172b3c22; }
+.pairRequestButton:hover { background:#29445a; }
+.pairRequestButton svg { width:19px;height:19px;flex-shrink:0; }
+.pairRequestArt { position:relative;align-self:center;width:min(100%,400px);height:270px;margin:auto;perspective:700px; }
+.pairRequestGlow { position:absolute;left:17%;top:8%;width:67%;height:65%;border-radius:50%;background:#f5aa4e77;filter:blur(33px); }
+.pairRequestShoe { position:absolute;z-index:3;left:14%;top:7%;width:75%;height:60%;color:#e4772d;filter:drop-shadow(0 0 8px #f4a54c); }
+.pairRequestLid { position:absolute;z-index:2;left:8%;top:31%;width:83%;height:27%;border:5px solid #0d2336;border-radius:7px;background:#bd4d24;transform:skewY(-11deg);box-shadow:0 10px 15px #27140928; }
+.pairRequestBox { position:absolute;z-index:4;left:10%;bottom:11%;display:grid;place-items:center;width:80%;height:38%;border:5px solid #0d2336;border-radius:4px 4px 12px 12px;background:linear-gradient(125deg,#18354b,#0e2436);color:#ffdab3;box-shadow:0 20px 25px #27221b36;transform:skewY(5deg); }
+.pairRequestBox span { max-width:90%;overflow:hidden;font:700 25px/1.1 var(--font-display);text-align:center;text-overflow:ellipsis;white-space:nowrap; }
+@media (max-width:767px) { .pairRequest { grid-template-columns:1fr;gap:8px;margin-top:36px;padding:28px 23px 12px;border-radius:18px;text-align:center; }.pairRequestCopy h2 { font-size:clamp(31px,9vw,45px); }.pairRequestCopy > p:not(.pairRequestEyebrow) { margin-inline:auto; }.pairRequestButton { width:100%; }.pairRequestArt { height:220px; }.pairRequestBox span { font-size:19px; } }
+@media (prefers-reduced-motion:no-preference) { .store[data-motion="true"] .pairRequestShoe { animation:pairGlow 4s ease-in-out infinite; } @keyframes pairGlow { 50% { filter:drop-shadow(0 0 19px #f4a54c);transform:translateY(-5px); } } }
 .empty { display: flex; align-items: center; flex-direction: column; gap: 10px; padding: 70px 20px; text-align: center; }
 .empty > svg { color: var(--catalog-muted); }
 .empty h3 { font-family: var(--font-sans); font-size: 18px; font-weight: 600; }
@@ -320,6 +340,10 @@
 .productActions .whatsappAction { border: 1px solid #526d57; background: transparent; color: var(--detail-ink); box-shadow: none; }
 .productActions .orderAction { background: #2e533b; color: #fff; }
 .productActions .orderAction:hover { background: #24432f; }
+.productActions .requestAction { grid-column:1/-1;background:#172b3c;color:#fff; }
+.productActions .requestAction:hover { background:#29445a; }
+.soldOutSize { border-style:dashed;border-color:#b96b4c;background:#fff7f0;color:#873b24; }
+.sizeRequestNote { margin-top:9px;color:#873b24;font-size:12px;line-height:1.4; }
 @media (max-width: 420px) {
   .productDialog .productHeader { padding-left: 58px; }
   .productBody { padding: 16px; }
