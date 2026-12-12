@@ -1,58 +1,111 @@
 .welcome {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #1b352c;
+  color: #292b29;
+}
+
+.welcome::backdrop { background: #1b352c; }
+
+:global(html):has(.welcome[open]) { overflow: hidden; }
+
+.screen {
   position: relative;
-  overflow: hidden;
   isolation: isolate;
   display: grid;
-  place-items: center;
-  padding: 1.15rem 2.5rem 1.25rem;
-  color: var(--catalog-ink, #292b29);
-  background: var(--catalog-tint, #e9eeeb);
+  align-items: end;
+  justify-items: center;
+  overflow: clip;
+  min-height: 100dvh;
+  padding-top: max(4rem, env(safe-area-inset-top));
+  background-image:
+    linear-gradient(114deg, transparent 49.5%, #a6c2a31c 50%, transparent 50.5%),
+    linear-gradient(12deg, transparent 49.5%, #a6c2a317 50%, transparent 50.5%);
+  background-size: 3.5rem 4rem, 3.25rem 4.5rem;
   text-align: center;
 }
 
 .laces {
   position: absolute;
   z-index: -1;
-  width: clamp(24rem, 78vw, 64rem);
-  height: auto;
-  color: var(--catalog-accent, #4d625c);
-  opacity: 0.16;
+  inset-block-start: 2.5dvh;
+  width: min(88vw, 34rem);
+  height: 60dvh;
+  color: #a3bc9e;
   pointer-events: none;
 }
 
-.strands path { stroke: currentColor; }
+.strands path { stroke: #d9e9ab; }
+.strands path + path { stroke: #afc5a5; }
+
+.content {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 100%;
+  min-height: 42dvh;
+  padding: clamp(1.5rem, 5vh, 4.5rem) 1.5rem max(2rem, env(safe-area-inset-bottom));
+}
+
+.content::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-top: 2px solid #a7c5a3;
+  background: #edf0e8;
+  content: "";
+}
 
 .content h2 {
   margin: 0;
-  font: 700 clamp(1.45rem, 4.5vw, 2.45rem)/1.14 var(--font-display), Georgia, serif;
-  letter-spacing: -0.045em;
+  font: 700 clamp(2rem, 8vw, 5.3rem)/1.07 var(--font-display), Georgia, serif;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
 }
 
-.content em { display: block; color: var(--catalog-accent, #4d625c); }
+.content em { display: block; color: #4d625c; }
 
 .wordmark {
-  margin: 0.55rem 0 0.65rem;
-  font: italic 700 1rem Georgia, serif;
+  margin: 1.3rem 0 1.5rem;
+  font: italic 700 clamp(1rem, 3vw, 1.5rem) Georgia, serif;
   letter-spacing: 0.035em;
+}
+
+.wordmark span {
+  display: block;
+  margin-top: 0.45rem;
+  font: 500 0.7rem var(--font-sans), sans-serif;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
 }
 
 .action {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  min-height: 44px;
-  padding-inline: 0.9rem 0.5rem;
+  gap: 1rem;
+  min-height: 50px;
+  padding-inline: 1.2rem 0.55rem;
   border-radius: 999px;
   background: #29473a;
   color: #f7f4ea;
   box-shadow: inset 0 0 0 3px #29473a, inset 0 0 0 4px #77957f;
   font-weight: 700;
-  font-size: 0.85rem;
 }
 
 .action svg {
   box-sizing: content-box;
-  padding: 0.3rem;
+  padding: 0.32rem;
   border-radius: 50%;
   background: #d9e9ab;
   color: #29473a;
@@ -60,24 +113,33 @@
 
 .dismiss {
   position: absolute;
-  top: 0.25rem;
-  right: 0.25rem;
+  top: max(0.55rem, env(safe-area-inset-top));
+  right: max(0.55rem, env(safe-area-inset-right));
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
+  border: 1px solid #a3bc9e;
+  border-radius: 50%;
+  background: #29473a;
+  color: #f7f4ea;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .welcome[data-motion="true"] .strands path {
     stroke-dasharray: 1;
-    animation: threadLaces 680ms cubic-bezier(.2,.65,.35,1) both;
+    animation: threadLaces 2500ms cubic-bezier(.2,.65,.35,1) both;
   }
-  .welcome[data-motion="true"] .strands path + path { animation-delay: 65ms; }
-  .welcome[data-motion="true"] .content { animation: welcomeLift 310ms ease-out both; }
-  .welcome[data-motion="true"] .action svg { animation: arrowSlide 360ms 230ms ease-out both; }
+  .welcome[data-motion="true"] .strands path + path { animation-delay: 180ms; }
+  .welcome[data-motion="true"] .content::before { animation: openPanel 820ms 2480ms ease-out both; }
+  .welcome[data-motion="true"] :is(.content h2, .wordmark) { animation: welcomeLift 650ms 3150ms ease-out both; }
+  .welcome[data-motion="true"] .action svg { animation: arrowSlide 700ms 3300ms ease-out both; }
 }
 
 @keyframes threadLaces { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes welcomeLift { from { transform: translateY(0.45rem); } to { transform: translateY(0); } }
-@keyframes arrowSlide { from { transform: translateX(-0.2rem); } to { transform: translateX(0); } }
+@keyframes openPanel { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes welcomeLift {
+  from { transform: translateY(0.75rem); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes arrowSlide { from { transform: translateX(-0.3rem); } to { transform: translateX(0); } }
