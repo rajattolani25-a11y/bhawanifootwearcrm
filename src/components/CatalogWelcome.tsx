@@ -3,7 +3,7 @@ import { ArrowRight, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import styles from "./catalog-welcome.module.css";
 
-export function CatalogWelcome({ shopName, motionEnabled }: { shopName: string; motionEnabled: boolean }) {
+export function CatalogWelcome({ shopName, motionEnabled, hasSpotlight }: { shopName: string; motionEnabled: boolean; hasSpotlight?: boolean }) {
   const [visible, setVisible] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const { lang } = useLang();
@@ -54,7 +54,7 @@ export function CatalogWelcome({ shopName, motionEnabled }: { shopName: string; 
         <div className={styles["content"]}>
           <h2>{copy.first} <em>{copy.second}</em></h2>
           <p className={styles["wordmark"]} data-no-translate>{wordmark ? <>{wordmark[1]} <span>{wordmark[2]}</span></> : shopName}</p>
-          <a className={styles["action"]} href="#catalog-products" onClick={dismiss}>{copy.action}<ArrowRight size={16} aria-hidden="true" /></a>
+          <a className={styles["action"]} href={hasSpotlight ? "#catalog-collection" : "#catalog-products"} onClick={dismiss}>{copy.action}<ArrowRight size={16} aria-hidden="true" /></a>
         </div>
         <button type="button" className={styles["dismiss"]} onClick={dismiss} aria-label={copy.dismiss}><X size={20} /></button>
       </div>

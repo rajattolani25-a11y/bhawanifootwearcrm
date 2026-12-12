@@ -284,7 +284,7 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
       {pendingCart && <div role="alert" className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 border-b px-4 py-3 text-sm"><p>{t("An earlier cart order response was not confirmed. Recover it before placing another order.")}</p><Button variant="outline" onClick={()=>setCartOpen(true)}>{t("Recover saved cart order")}</Button></div>}
       {pendingOrder && <div role="alert" className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 border-b px-4 py-3 text-sm"><p>An earlier order response was not confirmed. Recover it before placing another order.</p><Button variant="outline" onClick={() => { setRecoveryNonce(n=>n+1);setOpen(pendingOrder.product); }}>Recover saved order</Button></div>}
 
-      <CatalogWelcome shopName={shop.name} motionEnabled={presentation.motion_enabled} />
+      <CatalogWelcome shopName={shop.name} motionEnabled={presentation.motion_enabled} hasSpotlight={spotlightFirst} />
       {!spotlightFirst && banner}
 
       <div className={styles["discovery"]}>

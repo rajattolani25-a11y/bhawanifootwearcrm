@@ -111,7 +111,26 @@
 .sizeChips > span { display: inline-flex; justify-content: center; min-width: 22px; padding: 2px 4px; border-radius: 4px; background: var(--catalog-image); color: var(--catalog-ink); font-size: 11px; }
 .cardAction { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-top: 13px; padding:10px; border-radius:10px; background:var(--catalog-tint); color: var(--catalog-accent); font-size: 12px; font-weight: 600; }
 .cardAction svg { width: 16px; height: 16px; }
-.soldOutRibbon { position:absolute;top:13px;left:0;padding:7px 13px 7px 11px;border-radius:0 7px 7px 0;background:#a63e1e;color:#fff;font-size:11px;font-weight:700;letter-spacing:.05em;box-shadow:0 3px 10px #4b1a151c; }
+.soldOutRibbon {
+  position: absolute;
+  top: 13px;
+  left: 9px;
+  z-index: 1;
+  display: inline-block;
+  max-width: calc(100% - 18px);
+  padding: 6px 9px;
+  border: 2px solid #fff4e5;
+  border-radius: 5px;
+  background: repeating-linear-gradient(135deg, #902712 0 6px, #9d2d15 6px 12px);
+  color: #fff;
+  box-shadow: 2px 3px 0 #38170f, 0 5px 12px #38170f55;
+  font-size: clamp(11px, 2.9vw, 14px);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  transform: rotate(-5deg);
+}
 .soldOutAction { background:#172b3c;color:#fff; }
 .pairRequest {
   margin-top: 36px;
