@@ -609,16 +609,7 @@
   font: 900 clamp(11px, 3.65cqw, 25px)/1.1 system-ui;
 }
 .foil small { display: block; margin-top: 5px; font: 600 11px/1.2 system-ui; }
-@media (prefers-reduced-motion: no-preference) {
-  .ticket[data-motion="true"][data-paused="false"] .foil::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(112deg, transparent 36%, #fff9 50%, transparent 64%);
-    pointer-events: none;
-    animation: goldSweep 5s ease-in-out infinite;
-  }
-}
+
 @keyframes goldSweep {
   0% { transform: translateX(-100%); }
   35%,100% { transform: translateX(100%); }
@@ -631,3 +622,111 @@
   transform: rotate(-9deg);
   border: none;
 }
+
+/* Vector artwork stays independent of the tappable coupon and its live text. */
+.stage {
+  grid-area: pass;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: clamp(125px, 37cqw, 230px);
+  color: var(--spark, #db9116);
+}
+.stage .foil {
+  grid-area: 1 / 1;
+  background: var(--metal, linear-gradient(123deg,#b07318,#ffe69d 27%,#dfa53e 49%,#fff1b2 76%,#c38819));
+  outline-color: currentColor;
+  box-shadow: 0 3px var(--edge,#c48820), 0 16px 20px -8px #27170466;
+}
+.halo,.dust {
+  position:absolute;
+  width:115%;
+  height:115%;
+  pointer-events:none;
+  opacity:.65;
+}
+.dust {width:100%;height:100%;opacity:1}
+.dust i {position:absolute;inset:0;display:grid;justify-items:center}
+.dust i::before {
+  content:"";
+  width:clamp(5px,2cqw,13px);
+  aspect-ratio:1;
+  background:currentColor;
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+}
+.dust i:nth-child(even)::before {scale:.55}
+.dust i:nth-child(3n)::before {margin-top:9%}
+[data-design="orbit"],.swatch[data-layout="orbit"] {
+  --surface:radial-gradient(ellipse at 78% 48%,#34348b,#080f2c 65%);
+  --ink:#f5f9ff;--spark:#7dfaff;--edge:#598dc9;
+  --metal:linear-gradient(130deg,#829cef,#c8ffff 25%,#a89bff 59%,#c5faff);
+}
+[data-design="sprint"],.swatch[data-layout="sprint"] {
+  --surface:linear-gradient(112deg,#1b201a 50%,#455327);
+  --ink:#fff;--spark:#d2ff46;--edge:#6e9210;
+  --metal:linear-gradient(125deg,#b1ec27,#efff94,#bdff22);
+}
+[data-design="rose"],.swatch[data-layout="rose"] {
+  --surface:radial-gradient(circle at 76% 40%,#f69c9a,#fff1e9 58%);
+  --ink:#621732;--spark:#962444;--edge:#c76b64;
+  --metal:linear-gradient(140deg,#ffc6b7,#fff3dc,#f99695);
+}
+[data-design="festive"],.swatch[data-layout="festive"] {
+  --surface:radial-gradient(ellipse at 77% 45%,#bd4820,#761029 46%,#39051f);
+  --ink:#fff7da;--spark:#ffda72;--edge:#ca720d;
+}
+.ticket[data-gold="true"][data-design][data-phase][data-products]:not([data-design="golden"]),
+.swatch:is([data-layout="festive"],[data-layout="rose"],[data-layout="orbit"],[data-layout="sprint"]) {
+  background:var(--surface);
+  color:var(--ink);
+  border-color:var(--spark);
+}
+.swatch[data-layout]:not([data-layout="golden"],[data-layout="split"],[data-layout="classic"]) {
+  align-items:center;
+  font: bold 14px/1 system-ui;
+}
+.swatch[data-layout]:not([data-layout="golden"],[data-layout="split"],[data-layout="classic"]) > span {
+  background:none;color:var(--ink);border:none;transform:none;
+}
+.ticket[data-design]:not([data-design="golden"]) :is(.topline,.badge,.terms,.when,.when strong) {color:var(--ink)}
+.ticket[data-design]:not([data-design="golden"])[data-products] .headline {color:var(--spark)}
+.ticket[data-design]:not([data-design="golden"]) .badge::before {background:var(--spark)}
+.ticket[data-design]:not([data-design="golden"]) .action {background:var(--spark);color:#21111b;border:0}
+.ticket[data-design="rose"][data-gold] .action {color:white}
+.ticket[data-design="rose"] .foil {border-radius:50%;width:94%;min-height:clamp(105px,32cqw,200px);padding-inline:12%}
+.ticket[data-design="sprint"] .foil {border-radius:0;transform:skewX(-8deg)}
+.ticket[data-design="sprint"][data-products] .eyebrow {font:italic 900 clamp(21px,7cqw,40px)/1 system-ui;text-transform:uppercase}
+.ticket[data-design="orbit"] .foil {border-radius:24px}
+.ticket[data-design="orbit"] .halo {stroke-width:2}
+.ticket[data-design="festive"] .halo {opacity:.9;stroke-width:1.1}
+.ticket[data-design="festive"] .foil {border:2px solid #fff3b0}
+@media (prefers-reduced-motion:no-preference) {
+  .ticket[data-motion="true"] .stage {animation:passArrival 950ms cubic-bezier(.22,.8,.28,1)}
+  .ticket[data-motion="true"] .foil {animation:passFloat 4s ease-in-out infinite}
+  .ticket[data-motion="true"] .foil::after {
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(112deg,transparent 35%,#fff9 48%,#fff2 51%,#fff8 54%,transparent 65%);
+    animation:goldSweep 4s .35s ease-in-out infinite backwards;
+  }
+  .ticket[data-motion="true"] .halo {animation:orbitTilt 5s ease-in-out infinite alternate}
+  .ticket[data-motion="true"]:is([data-design="festive"],[data-design="rose"]) .halo {animation:mandala 32s linear infinite}
+  .ticket[data-motion="true"][data-design="sprint"] .halo {animation:speed 2s ease-out infinite}
+  .ticket[data-motion="true"] .dust {animation:mandala 24s linear infinite reverse}
+  .ticket[data-motion="true"] .dust i::before {animation:flare 2.4s ease-out infinite}
+  .ticket[data-motion="true"] .dust i:nth-child(3n)::before {animation-delay:-.8s}
+  .ticket[data-motion="true"] .dust i:nth-child(even)::before {animation-delay:-1.6s}
+  .ticket[data-paused="true"] :is(.stage,.halo,.dust,.foil),
+  .ticket[data-paused="true"] .foil::after,
+  .ticket[data-paused="true"] .dust i::before {animation-play-state:paused!important}
+}
+@keyframes passArrival {
+  from {transform:perspective(660px) translateX(85%) rotateY(-72deg) rotate(28deg)}
+  70% {transform:perspective(660px) translateX(-3%) rotateY(9deg) rotate(-5deg)}
+  to {transform:perspective(660px) translateX(0) rotateY(0) rotate(0)}
+}
+@keyframes passFloat {50% {translate:0 -5px;rotate:4deg}}
+@keyframes mandala {to {transform:rotate(360deg)}}
+@keyframes orbitTilt {from {transform:rotate(-14deg)} to {transform:rotate(32deg)}}
+@keyframes speed {0% {transform:translateX(-12%);opacity:0} 40%{opacity:.65} 100%{transform:translateX(15%);opacity:0}}
+@keyframes flare {0%,100%{transform:scale(.3);opacity:0} 35%{transform:scale(1.35);opacity:1}}

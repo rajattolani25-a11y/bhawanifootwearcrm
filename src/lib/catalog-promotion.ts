@@ -43,7 +43,7 @@ export function promoImageSource(
   return !image ? "" : "path" in image ? (urls[image.path] ?? "") : image.url;
 }
 const slotSchema = z
-  .object({ layout: z.enum(["classic", "split", "golden"]), image: promoImageSchema.nullable() })
+  .object({ layout: z.enum(["classic", "split", "golden"]), image: promoImageSchema.nullable(), variant: z.enum(["orbit", "sprint", "rose", "festive"]).optional() })
   .strict();
 export const campaignSchema = z
   .object({

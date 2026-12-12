@@ -76,3 +76,10 @@ test('Golden Ticket preserves coupon and stays hidden until enabled',()=>{
  assert.equal(promotionPhase(saved,Date.now()),'hidden');
  assert.equal(promotionPhase({...saved,enabled:true},Date.now()),'live');
 });
+test('motion designs preserve sale name, coupon and independent advance artwork',()=>{
+ for(const variant of ['orbit','sprint','rose','festive']){
+  const c={...emptyCampaign('all'),title:'Diwali Edit',coupon:'LIGHT',live:{layout:'golden',variant,image:null}};
+  const [saved]=promoConfigSchema.parse({version:1,campaigns:[c]}).campaigns;
+  assert.deepEqual(saved,c);
+ }
+});

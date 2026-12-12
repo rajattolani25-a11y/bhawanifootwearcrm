@@ -513,7 +513,7 @@ export function CatalogPromotionSettings({ fallback }: { fallback: ReactNode }) 
               </div>
               <div className={editorStyles["fields"]}>
                 <label>
-                  Promotion title
+                  Sale name
                   <Input
                     value={campaign.title}
                     maxLength={60}
@@ -693,32 +693,40 @@ export function CatalogPromotionSettings({ fallback }: { fallback: ReactNode }) 
               {campaign[previewSlot].layout === "golden" && (
                 <p className={editorStyles["hint"]}>
                   {activePhoto || activeImage
-                    ? "Remove the custom poster below to display Golden Ticket."
+                    ? "Remove the custom poster below to display this preset."
                     : campaign.coupon
                       ? "The live ticket uses the selected coupon. Advance notices hide the code."
                       : "Select a public coupon above to show a code. Otherwise this is an announcement."}
                 </p>
               )}
               <div className={editorStyles["presets"]}>
-                {(["classic", "split", "golden"] as const).map((layout) => (
-                  <button
-                    key={layout}
-                    type="button"
-                    aria-pressed={campaign[previewSlot].layout === layout}
-                    aria-label={layout === "golden" ? "Golden Ticket" : layout === "classic" ? "Street Drop" : "Sticker Edit"}
-                    className={editorStyles["preset"]}
-                    data-selected={campaign[previewSlot].layout === layout}
-                    onClick={() =>
-                      setCampaign({ [previewSlot]: { ...campaign[previewSlot], layout } })
-                    }
-                  >
-                    <span className={promoStyles["swatch"]} data-layout={layout} aria-hidden="true">
-                      <span>{layout === "golden" ? "GOLDEN" : layout === "classic" ? "NEXT" : "THE"}</span>
-                      <span>{layout === "golden" ? "TICKET" : layout === "classic" ? "BIG DROP" : "EDIT"}</span>
-                    </span>
-                    <span>{layout === "golden" ? "Golden Ticket" : layout === "classic" ? "Street Drop" : "Sticker Edit"}</span>
-                  </button>
-                ))}
+                {([
+                  ["classic", "Street Drop", "NEXT", "BIG DROP"],
+                  ["split", "Sticker Edit", "THE", "EDIT"],
+                  ["golden", "Golden Ticket", "GOLDEN", "TICKET"],
+                  ["orbit", "Midnight Orbit", "MIDNIGHT", "ORBIT"],
+                  ["sprint", "Flash Sprint", "FLASH", "SPRINT"],
+                  ["rose", "Rose Seal", "ROSE", "SEAL"],
+                  ["festive", "Festive Sale", "FESTIVE", "SALE"],
+                ] as const).map(([id, name, first, second]) => {
+                  const slot = campaign[previewSlot];
+                  const selected = (slot.variant ?? slot.layout) === id;
+                  return (
+                    <button key={id} type="button" aria-pressed={selected} aria-label={name}
+                      className={editorStyles["preset"]} data-selected={selected}
+                      onClick={() => setCampaign({ [previewSlot]: {
+                        image: slot.image,
+                        ...(id === "classic" || id === "split" || id === "golden"
+                          ? { layout: id } : { layout: "golden", variant: id }),
+                      } })}
+                    >
+                      <span className={promoStyles["swatch"]} data-layout={id} aria-hidden="true">
+                        <span>{first}</span><span>{second}</span>
+                      </span>
+                      <span>{name}</span>
+                    </button>
+                  );
+                })}
               </div>
               <details className={editorStyles["subpanel"]}>
                 <summary className={editorStyles["summary"]}>
@@ -828,7 +836,7 @@ export function CatalogPromotionSettings({ fallback }: { fallback: ReactNode }) 
                   campaign={previewCampaign}
                   phase={previewSlot}
                   products={previewProducts}
-                  motionEnabled={false}
+                  motionEnabled={campaign[previewSlot].layout === "golden"}
                   imageUrls={imageUrls}
                   onShop={() => {}}
                 />

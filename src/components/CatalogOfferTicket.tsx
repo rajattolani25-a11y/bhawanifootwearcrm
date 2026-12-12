@@ -157,6 +157,8 @@ export function CatalogOfferTicket({
   const artworkProducts = products.filter((p) => campaign?.productIds.includes(p.id)).slice(0, 2);
   const code = phase === "live" ? offer.code?.trim() || "" : "";
   const golden = !custom && campaign?.[phase].layout === "golden";
+  const design = golden ? campaign[phase].variant ?? "golden" : undefined;
+  const [offscreen, setOffscreen] = useState(false);
   const priceCode = offer.code?.trim() || "";
   const value = Number(offer.value),
     minimum = Number(offer.min_bill),
@@ -185,23 +187,24 @@ export function CatalogOfferTicket({
     return () => document.removeEventListener("visibilitychange", sync);
   }, []);
   useEffect(() => {
-    if (!motionEnabled || hidden || seen || !root.current) return;
+    if (!motionEnabled || hidden || (seen && !golden) || !root.current) return;
     if (typeof IntersectionObserver === "undefined") {
       setSeen(true);
       return;
     }
     const observer = new IntersectionObserver(
       (entries) => {
+        if (golden) setOffscreen(!entries[0]?.isIntersecting);
         if (entries[0]?.isIntersecting) {
           setSeen(true);
-          observer.disconnect();
+          if (!golden) observer.disconnect();
         }
       },
       { threshold: 0.1 },
     );
     observer.observe(root.current);
     return () => observer.disconnect();
-  }, [motionEnabled, hidden, seen]);
+  }, [motionEnabled, hidden, seen, golden]);
   async function copyCode() {
     if (!code || busy) return;
     setBusy(true);
@@ -231,7 +234,8 @@ export function CatalogOfferTicket({
         data-layout={campaign?.[phase].layout ?? "split"}
         data-phase={phase}
         data-motion={motionEnabled && seen}
-        data-paused={hidden}
+        data-design={design}
+        data-paused={hidden || (golden && offscreen)}
         data-no-translate
       >
         {!custom && !golden && <PromotionMotion enabled={motionEnabled} />}
@@ -278,6 +282,22 @@ export function CatalogOfferTicket({
           </button>
         </div>
         {golden && (
+          <div className={styles["stage"]} key={design}>
+            <svg aria-hidden="true" className={styles["halo"]} viewBox="-120 -100 240 200" fill="none" stroke="currentColor">
+              {design === "festive" || design === "rose" ?
+                Array.from({length: 24}, (_, i) => (
+                  <path key={i} transform={`rotate(${i * 15})`} d="M0 0 Q-33 -56 0 -99 Q33 -56 0 0 M0 -58 Q-10 -74 0 -88 Q10 -74 0 -58" />
+                )) : design === "sprint" ?
+                  Array.from({length: 9}, (_, i) => (
+                    <path key={i} transform={`translate(${i * 32 - 160} 0)`} d="M-22 -66 L12 0 L-22 66" strokeWidth="10" />
+                  )) :
+                  [0, 8, -8, 15].map(angle => <ellipse key={angle} transform={`rotate(${angle - 18})`} rx="118" ry="47" />)}
+            </svg>
+            <div className={styles["dust"]} aria-hidden="true">
+              {Array.from({length: 16}, (_, i) => (
+                <i key={i} style={{ transform: `rotate(${i * 22.5}deg)` }} />
+              ))}
+            </div>
           <button
             type="button"
             className={styles["foil"]}
@@ -294,6 +314,7 @@ export function CatalogOfferTicket({
               {code && <small role="status">{copied ? copy.copied : copy.copy}</small>}
             </span>
           </button>
+          </div>
         )}
         {custom ? (
           waitingForImage ? (
