@@ -6,6 +6,8 @@ import { promotionPhase } from "@/lib/catalog-promotion";
 import type { CatalogOffer, CatalogProduct } from "@/lib/catalog.functions";
 import { parseCategory } from "@/lib/product-categories";
 
+export type TicketSelection = { audience: "all" | "men" | "women"; code: string };
+
 /** Optional read starts after the initial catalog paint; failure never blocks shopping. */
 export function CatalogPromotions({
   offer,
@@ -14,12 +16,14 @@ export function CatalogPromotions({
   motionEnabled,
   onProduct,
   onShop,
+  onTicket,
 }: {
   offer: CatalogOffer;
   products: CatalogProduct[];
   department: string;
   motionEnabled: boolean;
   onProduct: (p: CatalogProduct) => void;
+  onTicket: (ticket: TicketSelection | null) => void;
   onShop: (audience: "all" | "men" | "women") => void;
 }) {
   const [snapshot, setSnapshot] = useState<
@@ -144,6 +148,18 @@ export function CatalogPromotions({
       document.removeEventListener("visibilitychange", tick);
     };
   }, [snapshot]);
+  const [selected, select] = useState<TicketSelection | null>(null);
+  const valid = selected && data?.campaigns.some(({ campaign, offer }) =>
+    campaign.audience === selected.audience &&
+    campaign.live.layout === "golden" && !campaign.live.image &&
+    promotionPhase(campaign, now) === "live" && offer?.code === selected.code
+  );
+  useEffect(() => {
+    if (selected && !valid) {
+      select(null);
+      onTicket(null);
+    }
+  }, [selected, valid, onTicket]);
   const productMap = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   if (snapshot === undefined) return null;
   if (data?.legacy)
@@ -160,6 +176,14 @@ export function CatalogPromotions({
           (campaign.audience !== "all" && department !== "All" && department !== expected)
         )
           return null;
+        function chooseOffer() {
+          const ticket = phase === "live" && campaign.live.layout === "golden" &&
+            !campaign.live.image && promoOffer?.code
+            ? { audience: campaign.audience, code: promoOffer.code }
+            : null;
+          select(ticket);
+          onTicket(ticket);
+        }
         const eligible = campaign.productIds.flatMap((id) => {
           const p = productMap.get(id);
           return p && p.sizes.some(size => size.available) &&
@@ -178,8 +202,8 @@ export function CatalogPromotions({
             imageUrls={data.images ?? {}}
             products={eligible}
             motionEnabled={motionEnabled}
-            onProduct={onProduct}
-            onShop={() => onShop(campaign.audience)}
+            onProduct={(p) => { chooseOffer(); onProduct(p); }}
+            onShop={() => { chooseOffer(); onShop(campaign.audience); }}
           />
         );
       })}

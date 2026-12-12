@@ -156,6 +156,7 @@ export function CatalogOfferTicket({
   const audience = campaign?.audience ?? "all";
   const artworkProducts = products.filter((p) => campaign?.productIds.includes(p.id)).slice(0, 2);
   const code = phase === "live" ? offer.code?.trim() || "" : "";
+  const golden = !custom && campaign?.[phase].layout === "golden";
   const priceCode = offer.code?.trim() || "";
   const value = Number(offer.value),
     minimum = Number(offer.min_bill),
@@ -225,6 +226,7 @@ export function CatalogOfferTicket({
         aria-label={copy.label}
         data-catalog-offer-ticket
         data-custom={!!custom}
+        data-gold={golden}
         data-products={artworkProducts.length}
         data-layout={campaign?.[phase].layout ?? "split"}
         data-phase={phase}
@@ -232,7 +234,7 @@ export function CatalogOfferTicket({
         data-paused={hidden}
         data-no-translate
       >
-        {!custom && <PromotionMotion enabled={motionEnabled} />}
+        {!custom && !golden && <PromotionMotion enabled={motionEnabled} />}
         <div className={styles["topline"]}>
           <span className={styles["badge"]}>
             {phase === "advance"
@@ -251,7 +253,7 @@ export function CatalogOfferTicket({
             onClick={() => setOpen(true)}
           >
             <span className={styles["eyebrow"]} title={offer.title}>
-              {(() => {
+              {golden ? offer.title || copy.label : (() => {
                 const words = (offer.title || copy.label).trim().split(/\s+/);
                 const lines = words.reduce<string[][]>((out, word) => {
                   const last = out[out.length - 1];
@@ -275,6 +277,24 @@ export function CatalogOfferTicket({
             {terms && <span className={styles["terms"]}>{terms}</span>}
           </button>
         </div>
+        {golden && (
+          <button
+            type="button"
+            className={styles["foil"]}
+            onClick={() => code ? void copyCode() : setOpen(true)}
+            disabled={busy}
+            aria-label={code ? `${copy.copy} ${code}` : copy.details}
+          >
+            <svg viewBox="0 0 40 80" aria-hidden="true">
+              <path fill="currentColor" d="M8 46C6 34-5 9 14 3Q37-3 36 21C35 36 24 39 26 46ZM9 51L27 51Q35 76 20 77Q5 77 9 51Z"/>
+              <path fill="none" stroke="#ffdf86" strokeWidth="3" d="M4 15l14 6 18-8M4 25l14 6 17-8M6 35l12 6 13-7M8 58l10 4 11-5M8 67l10 4 11-5"/>
+            </svg>
+            <span>
+              <strong>{code || (phase === "advance" ? labels.upcoming : copy.label)}</strong>
+              {code && <small role="status">{copied ? copy.copied : copy.copy}</small>}
+            </span>
+          </button>
+        )}
         {custom ? (
           waitingForImage ? (
             <div
@@ -340,7 +360,7 @@ export function CatalogOfferTicket({
             </span>
           </div>
         )}
-        {code && (
+        {code && !golden && (
           <div className={styles["coupon"]}>
             <button
               type="button"

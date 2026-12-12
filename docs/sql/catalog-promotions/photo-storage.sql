@@ -110,7 +110,7 @@ BEGIN
   IF EXISTS (SELECT 1 FROM jsonb_array_elements_text(campaign->'productIds') x WHERE x !~ '^[a-f0-9-]{36}$' OR NOT EXISTS(SELECT 1 FROM public.products p WHERE p.id::text=x AND p.catalog_visible)) THEN RAISE EXCEPTION 'Choose catalog-visible products'; END IF;
   FOREACH k IN ARRAY ARRAY['advance','live'] LOOP
    slot := campaign->k; im := slot->'image';
-   IF jsonb_typeof(slot) IS DISTINCT FROM 'object' OR coalesce(slot->>'layout','') NOT IN ('classic','split') OR im IS NULL THEN RAISE EXCEPTION 'Invalid promotion layout'; END IF;
+   IF jsonb_typeof(slot) IS DISTINCT FROM 'object' OR coalesce(slot->>'layout','') NOT IN ('classic','split','golden') OR im IS NULL THEN RAISE EXCEPTION 'Invalid promotion layout'; END IF;
    IF im <> 'null'::jsonb THEN
     IF im->>'storage'='shop' THEN
      IF coalesce(im->>'path','') !~ ('^promotions/'||(campaign->>'audience')||'/'||k||'/[a-f0-9-]{36}[.]webp$')

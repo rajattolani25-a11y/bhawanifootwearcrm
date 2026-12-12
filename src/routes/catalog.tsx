@@ -8,7 +8,7 @@ import commerce from "@/components/catalog-commerce/commerce.module.css";
 import { CART_EVENT, CART_KEY, LAST_DEAL_KEY, addToCart, readCart, removeFromCart, bargainClient, type CatalogCartItem } from "@/lib/catalog-cart";
 import { type CatalogDeal, dealSeconds } from "@/lib/catalog-bargain";
 import { toast } from "sonner";
-import { CatalogPromotions } from "@/components/CatalogPromotions";
+import { CatalogPromotions, type TicketSelection } from "@/components/CatalogPromotions";
 import { catalogStyleGroups, catalogStyleMatches } from "@/lib/catalog-style-options";
 import { CatalogColourOptions } from "@/components/CatalogColourOptions";
 import { catalogSizeGroups, catalogSizeMatches } from "@/lib/catalog-size-options";
@@ -152,6 +152,7 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
     return () => { stopped=true;clearInterval(timer);window.removeEventListener("focus",visible);window.removeEventListener("solestack-catalog-refresh",visible);document.removeEventListener("visibilitychange",visible); };
   }, []);
   const [q, setQ] = useState("");
+  const [ticket, setTicket] = useState<TicketSelection | null>(null);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const [open, setOpen] = useState<CatalogProduct | null>(null);
   const [track, setTrack] = useState<string | null>(null);
@@ -308,7 +309,7 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
       <main id="catalog-collection" className={styles["collection"]}>
         {spotlightFirst && <CatalogSpotlight key={`${filter}-${fsize}-${fstyle}-${deferredQuery}`} products={spotlightProducts} categoryAccents={presentation.category_accents} motionEnabled={presentation.motion_enabled} onOpen={openProduct} />}
         {(filter === "Men" || filter === "Women") && <Suspense fallback={<CatalogLoading compact label="Loading Showcase…" motionEnabled={presentation.motion_enabled} />}><CatalogShowcase key={filter} audience={filter === "Men" ? "men" : "women"} products={products} onProduct={openProduct} dark={dark} motionEnabled={presentation.motion_enabled} /></Suspense>}
-        <CatalogPromotions offer={data.offer ?? null} products={products} department={filter} motionEnabled={presentation.motion_enabled} onProduct={openProduct} onShop={audience=>{setQ("");setFilter(audience === "men" ? "Men" : audience === "women" ? "Women" : "All");setFsize("All");setFstyle("All");window.requestAnimationFrame(()=>document.getElementById("catalog-products")?.scrollIntoView({behavior: presentation.motion_enabled && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto", block:"start"}));}} />
+        <CatalogPromotions onTicket={setTicket} offer={data.offer ?? null} products={products} department={filter} motionEnabled={presentation.motion_enabled} onProduct={openProduct} onShop={audience=>{setQ("");setFilter(audience === "men" ? "Men" : audience === "women" ? "Women" : "All");setFsize("All");setFstyle("All");window.requestAnimationFrame(()=>document.getElementById("catalog-products")?.scrollIntoView({behavior: presentation.motion_enabled && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto", block:"start"}));}} />
         <div className={styles["collectionHeader"]}>
           <h2 id="catalog-products">Shop the collection</h2>
         </div>
@@ -352,7 +353,7 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
           <div className="text-center text-xs"><CatalogTermsLink shop={shop}/></div>
         </DialogContent>
       </Dialog>
-      <ProductDialog key={`${open?.id ?? "none"}:${recoveryNonce}`} dark={dark} motionEnabled={presentation.motion_enabled} product={open} all={products} onPick={p=>{setCheckoutSelection(null);setOpen(p);}} shop={shop} offerCode={data.offer?.code ?? ""} cartItem={checkoutSelection} onQuote={rememberQuote} onDiscardDeal={dismissQuote} onClose={closeProduct} onTrack={(no) => { setOpen(null); setTrack(no); }} />
+      <ProductDialog key={`${open?.id ?? "none"}:${recoveryNonce}`} dark={dark} motionEnabled={presentation.motion_enabled} product={open} all={products} onPick={p=>{setCheckoutSelection(null);setOpen(p);}} shop={shop} offerCode={ticket && open && (ticket.audience === "all" || parseCategory(open.category).department.toLowerCase() === ticket.audience) ? ticket.code : data.offer?.code ?? ""} cartItem={checkoutSelection} onQuote={rememberQuote} onDiscardDeal={dismissQuote} onClose={closeProduct} onTrack={(no) => { setOpen(null); setTrack(no); }} />
       {track !== null && <TrackDialog motionEnabled={presentation.motion_enabled} initial={track} onClose={() => setTrack(null)} />}
     </div>
   );

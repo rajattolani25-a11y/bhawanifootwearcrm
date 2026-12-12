@@ -690,13 +690,22 @@ export function CatalogPromotionSettings({ fallback }: { fallback: ReactNode }) 
                   ? "Shown before the scheduled sale starts."
                   : "Shown during the sale, or immediately in Show now mode."}
               </p>
+              {campaign[previewSlot].layout === "golden" && (
+                <p className={editorStyles["hint"]}>
+                  {activePhoto || activeImage
+                    ? "Remove the custom poster below to display Golden Ticket."
+                    : campaign.coupon
+                      ? "The live ticket uses the selected coupon. Advance notices hide the code."
+                      : "Select a public coupon above to show a code. Otherwise this is an announcement."}
+                </p>
+              )}
               <div className={editorStyles["presets"]}>
-                {(["classic", "split"] as const).map((layout) => (
+                {(["classic", "split", "golden"] as const).map((layout) => (
                   <button
                     key={layout}
                     type="button"
                     aria-pressed={campaign[previewSlot].layout === layout}
-                    aria-label={layout === "classic" ? "Street Drop" : "Sticker Edit"}
+                    aria-label={layout === "golden" ? "Golden Ticket" : layout === "classic" ? "Street Drop" : "Sticker Edit"}
                     className={editorStyles["preset"]}
                     data-selected={campaign[previewSlot].layout === layout}
                     onClick={() =>
@@ -704,10 +713,10 @@ export function CatalogPromotionSettings({ fallback }: { fallback: ReactNode }) 
                     }
                   >
                     <span className={promoStyles["swatch"]} data-layout={layout} aria-hidden="true">
-                      <span>{layout === "classic" ? "NEXT" : "THE"}</span>
-                      <span>{layout === "classic" ? "BIG DROP" : "EDIT"}</span>
+                      <span>{layout === "golden" ? "GOLDEN" : layout === "classic" ? "NEXT" : "THE"}</span>
+                      <span>{layout === "golden" ? "TICKET" : layout === "classic" ? "BIG DROP" : "EDIT"}</span>
                     </span>
-                    <span>{layout === "classic" ? "Street Drop" : "Sticker Edit"}</span>
+                    <span>{layout === "golden" ? "Golden Ticket" : layout === "classic" ? "Street Drop" : "Sticker Edit"}</span>
                   </button>
                 ))}
               </div>

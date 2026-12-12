@@ -551,3 +551,83 @@
 .ticket[data-phase="advance"][data-custom="false"][data-products="0"] {
   grid-template-areas: "label label" "copy copy" "when action";
 }
+
+/* Golden Ticket shares the campaign controls and keeps featured pairs below the pass. */
+.ticket[data-gold="true"][data-phase][data-products] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "label label" "copy pass" "photos photos" "when when" "action action";
+  background: radial-gradient(ellipse at 85% 32%, #ffeab8, transparent 45%), #fffbf1;
+  color: #143e32;
+  border-color: #dcc291;
+}
+.ticket[data-gold="true"]::before { display: none; }
+.ticket[data-gold="true"][data-products] .eyebrow {
+  display: block;
+  font: 600 clamp(23px, 8cqw, 50px)/1 Georgia, serif;
+  letter-spacing: -.045em;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+.ticket[data-gold="true"][data-products] .headline {
+  color: #80510c;
+  padding: 0;
+  background: transparent;
+  font: 700 clamp(14px, 4cqw, 23px)/1.2 system-ui;
+  text-transform: none;
+}
+.ticket[data-gold="true"][data-phase] .when,
+.ticket[data-gold="true"][data-phase] .action { grid-column: 1 / -1; }
+.ticket[data-gold="true"] .action { background: #143e32; }
+.foil {
+  grid-area: pass;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  width: 98%;
+  min-height: clamp(82px, 24cqw, 150px);
+  margin-block: 15px;
+  padding: 10px 7%;
+  color: #452805;
+  background: linear-gradient(123deg,#b07318,#ffe69d 27%,#dfa53e 49%,#fff1b2 76%,#c38819);
+  border-radius: 6px;
+  outline: 1px solid #966213;
+  outline-offset: -5px;
+  transform: perspective(640px) rotateY(-13deg) rotate(-11deg);
+  box-shadow: 0 2px #9f660e, 0 5px #d79e3c, 0 14px 18px -6px #70450966;
+  text-shadow: 0 1px #fff2b3;
+}
+.foil svg { width: 22%; color: #8a5419; transform: rotate(12deg); }
+.foil > span {
+  flex: 1;
+  min-width: 0;
+  margin-left: 6%;
+  padding: 8% 0 8% 4%;
+  border-left: 2px dashed #86551a99;
+  overflow-wrap: anywhere;
+  font: 900 clamp(11px, 3.65cqw, 25px)/1.1 system-ui;
+}
+.foil small { display: block; margin-top: 5px; font: 600 11px/1.2 system-ui; }
+@media (prefers-reduced-motion: no-preference) {
+  .ticket[data-motion="true"][data-paused="false"] .foil::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(112deg, transparent 36%, #fff9 50%, transparent 64%);
+    pointer-events: none;
+    animation: goldSweep 5s ease-in-out infinite;
+  }
+}
+@keyframes goldSweep {
+  0% { transform: translateX(-100%); }
+  35%,100% { transform: translateX(100%); }
+}
+.swatch[data-layout="golden"] { align-items:center; background:#fff7e4; }
+.swatch[data-layout="golden"] > span {
+  background: linear-gradient(120deg,#d6a23a,#ffeca2,#dda63f);
+  color: #392806;
+  font: bold 15px/1 Georgia, serif;
+  transform: rotate(-9deg);
+  border: none;
+}

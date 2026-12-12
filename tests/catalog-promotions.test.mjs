@@ -68,3 +68,11 @@ test('scheduled advance publishes now while sale dates, coupon and disabled camp
  assert.deepEqual(result.campaigns[1],config.campaigns[1]);
  assert.match(promotionTimeIST('2026-11-06T06:45:00Z'),/12:15.*IST/);
 });
+test('Golden Ticket preserves coupon and stays hidden until enabled',()=>{
+ const c={...emptyCampaign('all'),coupon:'PAIR',live:{layout:'golden',image:null},advance:{layout:'golden',image:null}};
+ const [saved]=promoConfigSchema.parse({version:1,campaigns:[c]}).campaigns;
+ assert.equal(saved.coupon,'PAIR');
+ assert.equal(saved.live.layout,'golden');
+ assert.equal(promotionPhase(saved,Date.now()),'hidden');
+ assert.equal(promotionPhase({...saved,enabled:true},Date.now()),'live');
+});
