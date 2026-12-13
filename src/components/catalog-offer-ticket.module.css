@@ -555,7 +555,8 @@
 /* Golden Ticket shares the campaign controls and keeps featured pairs below the pass. */
 .ticket[data-gold="true"][data-phase][data-products] {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas: var(--areas);
+  /* CSS Modules must scope these names together with grid-area in production. */
+  grid-template-areas: "label label" "copy art" "photos photos" "when when" "pass action";
   background: radial-gradient(ellipse at 85% 32%, #ffeab8, transparent 45%), #fffbf1;
   color: #143e32;
   border-color: #dcc291;
@@ -634,10 +635,22 @@
 .ticket[data-design] .summary {min-width:0}
 .ticket[data-design] .action {align-self:center}
 
-/* Letterpress admission stub */
-.ticket[data-design="golden"] {
-  --areas:"label label" "copy art" "photos photos" "when when" "pass action";
+.ticket[data-gold="true"][data-phase][data-products][data-design="orbit"] {
+  grid-template-areas: "label label" "art copy" "art pass" "photos photos" "when when" "action action";
 }
+.ticket[data-gold="true"][data-phase][data-products][data-design="rose"] {
+  grid-template-areas: "label label" "copy copy" "pass pass" "photos photos" "when when" "action action";
+}
+.ticket[data-gold="true"][data-phase][data-products][data-design="festive"] {
+  grid-template-areas: "label label" "copy copy" "photos photos" "when when" "pass pass" "action action";
+}
+.ticket[data-gold="true"] .products img {
+  max-width: 90%;
+  margin-block: 8px;
+}
+.ticket[data-gold="true"] .when { min-width: 0; overflow-wrap: anywhere; }
+.ticket[data-gold="true"] .action { min-width: 0; overflow-wrap: anywhere; }
+/* Letterpress admission stub */
 [data-design="golden"] .art {
   justify-self:center;width:clamp(82px,26cqw,134px);aspect-ratio:1;
   border-radius:50%;color:#734212;overflow:hidden;
@@ -659,7 +672,6 @@
 
 /* Planet and satellite */
 .ticket[data-design="orbit"] {
-  --areas:"label label" "art copy" "art pass" "photos photos" "when when" "action action";
   --surface:radial-gradient(ellipse at 24% 50%,#373583,#080f2c 64%);
 }
 [data-design="orbit"] .art {
@@ -679,7 +691,6 @@
 
 /* Racing poster */
 .ticket[data-design="sprint"] {
-  --areas:"label label" "copy art" "photos photos" "when when" "pass action";
   --surface:repeating-linear-gradient(116deg,transparent 0 12px,#ffffff09 12px 13px),#151913;
 }
 [data-design="sprint"] .art {color:var(--spark);width:80%;justify-self:center;filter:drop-shadow(-9px 0 #63792a)}
@@ -690,7 +701,6 @@
 
 /* Floral editorial */
 .ticket[data-design="rose"] {
-  --areas:"label label" "copy copy" "pass pass" "photos photos" "when when" "action action";
   --surface:linear-gradient(120deg,#fff8ef,#ffdfd8 66%,#ecaba8);
 }
 [data-design="rose"] .art {position:absolute;grid-area:auto;right:-11%;top:9%;width:53%;color:#a23150;opacity:.66}
@@ -700,7 +710,6 @@
 
 /* Hanging festive lights */
 .ticket[data-design="festive"] {
-  --areas:"label label" "copy copy" "photos photos" "when when" "pass pass" "action action";
   --surface:radial-gradient(ellipse at top,#b73618,#75112a 54%,#37061c);
   outline:1px solid #ffdc7855;outline-offset:-6px;
 }
