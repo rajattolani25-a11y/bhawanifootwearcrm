@@ -30,7 +30,7 @@ import { BlurReveal } from "@/components/motion/blur-reveal";
 import { CatalogReservation } from "@/components/catalog-reservation";
 import reservationStyles from "@/components/catalog-reservation.module.css";
 import { Await, createFileRoute } from "@tanstack/react-router";
-import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 const CatalogShowcase = lazy(() => import("@/components/CatalogShowcase").then(module => ({ default: module.CatalogShowcase })));
 import { ArrowLeft, ArrowRight, Camera, Check, Clock, Globe, HelpCircle, Info, Share2, MapPin, MessageCircle, Moon, Package, Phone, Search, ShieldCheck, ShoppingBag, ShoppingCart, Sun, Store, Truck, X } from "lucide-react";
 import styles from "./catalog.module.css";
@@ -77,6 +77,12 @@ export const Route = createFileRoute("/catalog")({
 const FILTERS = ["All", ...DEPARTMENTS] as const;
 const waNum = (p?: string | null) => { const m = (p ?? "").replace(/\D/g, ""); return m.length === 10 ? `91${m}` : m; };
 const waTo = (phone: string | null, text: string) => (phone ? `https://wa.me/${waNum(phone)}?text=${encodeURIComponent(text)}` : null);
+
+function CatalogLetters({ text }: { text: string }) {
+  return Array.from(text, (letter, index) => (
+    <span aria-hidden="true" key={index} style={{ "--letter": index } as CSSProperties}>{letter}</span>
+  ));
+}
 
 function LangChip() {
   const { lang, setLang } = useLang();
@@ -270,8 +276,12 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
       <header className={styles["header"]}>
         <div className={styles["headerInner"]}>
           <a href="#catalog-collection" className={styles["identity"]} aria-label={shop.name}>
-            <span className={styles["logo"]}><ShoppingBag aria-hidden="true" /></span>
-            <span className={styles["wordmark"]} data-no-translate>{shop.name}</span>
+            {/^(bhawani footwear)$/i.test(shop.name.trim()) ? (
+              <span className={styles.signature} data-no-translate>
+                <span className={styles.signatureBrand}><CatalogLetters text="Bhawani" /></span>
+                <span className={styles.subtitle}><CatalogLetters text="FOOTWEAR" /></span>
+              </span>
+            ) : <span className={styles.wordmark} data-no-translate>{shop.name}</span>}
           </a>
           <div className={styles["headerActions"]}>
             <button onClick={() => setTrack("")} aria-label="Track order" className={styles["trackButton"]}><Package aria-hidden="true" /><span>Track order</span></button>
@@ -297,10 +307,17 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
             {q && <button onClick={() => setQ("")} aria-label="Clear search"><X aria-hidden="true" /></button>}
             <button type="button" onClick={() => setPhoto(true)} aria-label="Ask about a photo" title={copy.photo}><Camera aria-hidden="true" /></button>
           </div>
-          <nav className={styles["categories"]} aria-label={copy.categories}>
-            {FILTERS.map((f) => <button key={f} onClick={() => { setFilter(f); setFsize("All"); setFstyle("All"); }} aria-pressed={filter === f} className={filter === f ? styles["activeCategory"] : styles["category"]}>
-              {f === "All" && <ShoppingBag aria-hidden="true" />}<span>{f}</span>
-            </button>)}
+          <nav className={styles.categories} aria-label={copy.categories} data-no-translate>
+            {FILTERS.map((f) => (
+              <button key={f} aria-label={t(f)} aria-pressed={filter === f}
+                onClick={() => { setFilter(f); setFsize("All"); setFstyle("All"); }}>
+                {lang === "hindi" ? <span>{t(f)}</span> : <CatalogLetters text={t(f)} />}
+              </button>
+            ))}
+            <span aria-hidden="true" className={styles.tabLine}
+              style={{ transform: `translateX(${FILTERS.indexOf(filter) * 100}%)` }}>
+              <span key={filter} />
+            </span>
           </nav>
         </div>
       </div>
