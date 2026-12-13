@@ -788,6 +788,7 @@ export type Database = {
           article: string
           brand: string
           catalog_description: string | null
+          catalog_badge: string | null
           catalog_spotlight_label: string | null
           catalog_visible: boolean
           category: string
@@ -806,6 +807,7 @@ export type Database = {
           article: string
           brand?: string
           catalog_description?: string | null
+          catalog_badge?: string | null
           catalog_spotlight_label?: string | null
           catalog_visible?: boolean
           category?: string
@@ -824,6 +826,7 @@ export type Database = {
           article?: string
           brand?: string
           catalog_description?: string | null
+          catalog_badge?: string | null
           catalog_spotlight_label?: string | null
           catalog_visible?: boolean
           category?: string

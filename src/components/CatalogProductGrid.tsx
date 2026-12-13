@@ -1,3 +1,4 @@
+import { ProductBadge } from "./ProductBadge";
 import { memo, useState } from "react";
 import { CatalogLoading } from "./CatalogLoading";
 import { ArrowRight, ShoppingBag } from "lucide-react";
@@ -94,6 +95,7 @@ const CatalogProductCard = memo(function CatalogProductCard({
         {!soldOut && p.few_left && <span className={styles["limited"]}>Few sizes left</span>}
       </div>
       <div className={styles["productInfo"]}>
+        {!soldOut && p.badge && <ProductBadge value={p.badge} motion={motionEnabled} />}
         <p className={styles["brand"]} data-no-translate>
           {p.brand}
         </p>

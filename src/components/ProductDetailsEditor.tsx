@@ -1,3 +1,4 @@
+import { ProductBadgeEditor } from "./ProductBadgeEditor";
 import { BargainPolicyEditor } from "./catalog-commerce/BargainPolicyEditor";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -165,6 +166,7 @@ export function ProductDetailsEditor({
       >
         Save product details
       </Button>
+      <ProductBadgeEditor key={"badge-"+id} productId={id} />
       <SpotlightHeadingEditor key={id} productId={id} />
       <BargainPolicyEditor productId={id} price={sellingPrice} />
       <CatalogDescriptionEditor productId={id} onPreview={noPreview} onEditing={noEditing} />

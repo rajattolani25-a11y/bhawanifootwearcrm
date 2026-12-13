@@ -1,3 +1,4 @@
+import { ProductBadge } from "@/components/ProductBadge";
 import { CatalogLoading } from "@/components/CatalogLoading";
 import { CatalogWelcome } from "@/components/CatalogWelcome";
 import { CatalogTermsLink, CatalogTermsAgreement } from "@/components/CatalogTerms";
@@ -527,6 +528,7 @@ export function ProductDialog({ product, all, onPick, shop, onClose, onTrack, of
         {step === "view" && <div className={styles["productBody"]} role="region" aria-label={t("Product information")} tabIndex={0}>
           <CatalogColourOptions product={product} products={all} onPick={onPick} />
           <CatalogProductGallery key={product.id} motionEnabled={motionEnabled} productId={product.id} cover={product.image} label={label} imageClassName={styles["detailPhoto"] ?? ""} />
+          {product.badge && product.sizes.some(s=>s.available) && <ProductBadge value={product.badge} motion={motionEnabled} />}
           <div className={styles["detailHeading"]}>
             <p className={styles["detailBrand"]} data-no-translate>{product.brand}</p>
             <h3 data-no-translate>{product.article}</h3>
