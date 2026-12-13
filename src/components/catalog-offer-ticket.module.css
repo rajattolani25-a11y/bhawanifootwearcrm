@@ -556,7 +556,7 @@
 .ticket[data-gold="true"][data-phase][data-products] {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   /* CSS Modules must scope these names together with grid-area in production. */
-  grid-template-areas: "label label" "copy art" "photos photos" "when when" "pass action";
+  grid-template-areas: "label label" "copy art" "when when" "pass action";
   background: radial-gradient(ellipse at 85% 32%, #ffeab8, transparent 45%), #fffbf1;
   color: #143e32;
   border-color: #dcc291;
@@ -635,24 +635,58 @@
 .ticket[data-design] .summary {min-width:0}
 .ticket[data-design] .action {align-self:center}
 
-.ticket[data-gold="true"][data-phase][data-products][data-design="orbit"] {
-  grid-template-areas: "label label" "art copy" "art pass" "photos photos" "when when" "action action";
+/* Keep the photo and decorative backdrop in the same right-hand cell. */
+.ticket[data-gold="true"][data-design] {
+  padding: 10px 12px;
+  gap: 4px 8px;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
 }
-.ticket[data-gold="true"][data-phase][data-products][data-design="rose"] {
-  grid-template-areas: "label label" "copy copy" "pass pass" "photos photos" "when when" "action action";
-}
-.ticket[data-gold="true"][data-phase][data-products][data-design="festive"] {
-  grid-template-areas: "label label" "copy copy" "photos photos" "when when" "pass pass" "action action";
+.ticket[data-gold="true"] .products {
+  grid-area: art;
+  align-items: center;
 }
 .ticket[data-gold="true"] .products img {
-  max-width: 90%;
-  margin-block: 8px;
+  max-width: 92%;
+  height: clamp(62px, 27cqw, 128px);
+  margin-block: 4px;
 }
-.ticket[data-gold="true"] .when { min-width: 0; overflow-wrap: anywhere; }
-.ticket[data-gold="true"] .action { min-width: 0; overflow-wrap: anywhere; }
+.ticket[data-gold="true"]:not([data-products="0"]) .art {
+  opacity: .28;
+}
+.ticket[data-gold="true"] .when {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex-direction: row;
+  padding-top: 4px;
+}
+.ticket[data-gold="true"][data-design] .action {
+  min-width: 0;
+  width: 100%;
+  padding: 7px 5px;
+  overflow-wrap: anywhere;
+}
+.ticket[data-gold="true"][data-design] .claim {
+  width: 100%;
+  max-width: 100%;
+  gap: 4px;
+  padding: 6px;
+}
+.ticket[data-gold="true"][data-design] .summary {
+  width: 100%;
+  text-align: left;
+  align-items: flex-start;
+  gap: 4px;
+}
+.ticket[data-gold="true"][data-design][data-products] .eyebrow {
+  max-width: 100%;
+  font-size: clamp(16px, 7cqw, 38px);
+}
+.ticket[data-gold="true"][data-design][data-products] .headline {
+  font-size: clamp(12px, 4.5cqw, 23px);
+}
 /* Letterpress admission stub */
 [data-design="golden"] .art {
-  justify-self:center;width:clamp(82px,26cqw,134px);aspect-ratio:1;
+  justify-self:center;width:clamp(64px,26cqw,134px);aspect-ratio:1;
   border-radius:50%;color:#734212;overflow:hidden;
   background:linear-gradient(130deg,#9b5b09,#ffda77 32%,#fff6bc 42%,#cc8321 70%,#ffec92);
   box-shadow:0 3px #925413,0 10px 15px #84460640;
@@ -703,7 +737,7 @@
 .ticket[data-design="rose"] {
   --surface:linear-gradient(120deg,#fff8ef,#ffdfd8 66%,#ecaba8);
 }
-[data-design="rose"] .art {position:absolute;grid-area:auto;right:-11%;top:9%;width:53%;color:#a23150;opacity:.66}
+[data-design="rose"] .art {width:90%;justify-self:center;color:#a23150;opacity:.66}
 .ticket[data-design="rose"][data-products] .eyebrow {font:italic 400 clamp(32px,11cqw,64px)/1 Georgia;max-width:70%}
 [data-design="rose"] .claim {justify-self:start;max-width:70%;border-bottom:1px solid;padding-inline:0;position:relative}
 .ticket[data-design="rose"][data-gold] .action {background:none;color:#731830;justify-self:start;width:auto;padding-left:0;text-decoration:underline;text-underline-offset:5px}
@@ -713,10 +747,10 @@
   --surface:radial-gradient(ellipse at top,#b73618,#75112a 54%,#37061c);
   outline:1px solid #ffdc7855;outline-offset:-6px;
 }
-[data-design="festive"] .art {position:absolute;grid-area:auto;inset:32px 0 auto;display:flex;justify-content:space-between;padding:0 6%}
+[data-design="festive"] .art {align-self:stretch;align-items:flex-start;min-height:74px;display:flex;justify-content:space-between;padding:0 14%}
 [data-design="festive"] .art i {width:1px;height:52px;background:#efbc56;transform-origin:top}
-[data-design="festive"] .art i:nth-child(2) {margin-right:auto;margin-left:8%;height:25px}
-[data-design="festive"] .art i:nth-child(3) {margin-left:auto;margin-right:8%;height:25px}
+[data-design="festive"] .art i:nth-child(2) {margin-right:auto;margin-left:24%;height:25px}
+[data-design="festive"] .art i:nth-child(3) {margin-left:auto;margin-right:24%;height:25px}
 [data-design="festive"] .art i::after {content:"";display:block;position:relative;top:100%;left:-7px;width:15px;height:21px;background:linear-gradient(90deg,#eca137,#fff4a1,#ed8918);border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 0 14px #ffb320}
 [data-design="festive"] .summary {width:72%;margin:auto;text-align:center;align-items:center}
 .ticket[data-design="festive"][data-products] .eyebrow {font:500 clamp(24px,7cqw,44px)/1.1 Georgia;text-transform:uppercase;letter-spacing:.045em}
@@ -744,3 +778,14 @@
 .swatch[data-layout="sprint"] {background:repeating-linear-gradient(116deg,#253024 0 6px,#171b14 6px 14px);font-style:italic}
 .swatch[data-layout="rose"] > span {font:italic 18px/1 Georgia}
 .swatch[data-layout="festive"] > span {font:14px/1 Georgia;letter-spacing:.08em}
+.ticket[data-design] .art {
+  max-width: 140px;
+  justify-self: center;
+}
+.ticket[data-design="festive"] .art { width: 100%; }
+@container (max-width: 230px) {
+  .ticket[data-design] .when { gap: 2px; padding-top: 2px; }
+  .ticket[data-design] .art { max-width: 68px; }
+  .ticket[data-design] .action { font-size: 11px; }
+  .ticket[data-design] .claim { font-size: 12px; }
+}
