@@ -49,8 +49,14 @@ export function categoryMatches(value: string | null | undefined, department: st
     department === "All" || parseCategory(value).department === parseCategory(department).department
   );
 }
+/** Merge Boys into Kids only for shoppers. Preserve the original POS department. */
+export function catalogCategory(value: string) {
+  const { department, subcategory } = parseCategory(value);
+  return department === "Boys" ? categoryValue("Kids", subcategory) : value;
+}
+
 /** Hero storage has an existing allowlist; modernize its label without changing its contract. */
 export function heroCategoryValue(value: string) {
-  const department = parseCategory(value).department;
-  return department === "Men" ? "Gents" : department === "Women" ? "Ladies" : value;
+  const department = parseCategory(catalogCategory(value)).department;
+  return department === "Men" ? "Gents" : department === "Women" ? "Ladies" : department;
 }

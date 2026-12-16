@@ -18,7 +18,7 @@ import { CatalogProductGrid } from "@/components/CatalogProductGrid";
 import * as catalogApi from "@/lib/catalog.functions";
 import { CATALOG_ORDER_EVENT, readCatalogOrder, saveCatalogOrder, clearCatalogOrder, type PendingCatalogOrder, type OrderRequest } from "@/lib/catalog-order-recovery";
 import { catalogProductLink, catalogShareText } from "@/lib/catalog-share";
-import { DEPARTMENTS, parseCategory, categoryLabel, categoryMatches } from "@/lib/product-categories";
+import { catalogCategory, parseCategory, categoryLabel, categoryMatches } from "@/lib/product-categories";
 import { catalogPresentation } from "@/lib/catalog-presentation";
 import { catalogDescription } from "@/lib/catalog-description";
 import { mergeCatalogSnapshot } from "@/lib/catalog-snapshot";
@@ -74,7 +74,7 @@ export const Route = createFileRoute("/catalog")({
   component: () => <InterfaceMotion><LanguageProvider><Catalog /></LanguageProvider></InterfaceMotion>,
 });
 
-const FILTERS = ["All", ...DEPARTMENTS] as const;
+const FILTERS = ["All", "Men", "Women", "Kids"] as const;
 const waNum = (p?: string | null) => { const m = (p ?? "").replace(/\D/g, ""); return m.length === 10 ? `91${m}` : m; };
 const waTo = (phone: string | null, text: string) => (phone ? `https://wa.me/${waNum(phone)}?text=${encodeURIComponent(text)}` : null);
 
@@ -191,7 +191,7 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
   const products = useMemo(() => (data.products ?? []).map(p => {
     let sorted = sortedProducts.current.get(p);
     if (!sorted) {
-      sorted = { ...p, sizes: [...p.sizes].sort((a, b) => (parseFloat(a.size) || 99) - (parseFloat(b.size) || 99) || a.size.localeCompare(b.size)) };
+      sorted = { ...p, category: catalogCategory(p.category), sizes: [...p.sizes].sort((a, b) => (parseFloat(a.size) || 99) - (parseFloat(b.size) || 99) || a.size.localeCompare(b.size)) };
       sortedProducts.current.set(p, sorted);
     }
     return sorted;
@@ -220,7 +220,7 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
     const s = deferredQuery.toLowerCase().trim();
     const filtered = products.filter((p) => categoryMatches(p.category, filter) && catalogStyleMatches(p.category, fstyle) &&
       (fsize === "All" || p.sizes.some((x) => x.available && catalogSizeMatches(p.category, x.size, fsize))) &&
-      (!s || [p.brand, p.article, p.color, p.category, categoryLabel(p.category)].some((f) => f?.toLowerCase().includes(s))));
+      (!s || [p.brand, p.article, p.color, p.category, parseCategory(p.category).department === "Kids" ? "Boys" : "", categoryLabel(p.category)].some((f) => f?.toLowerCase().includes(s))));
     if (sort === "price-asc") filtered.sort((a, b) => a.price - b.price);
     else if (sort === "price-desc") filtered.sort((a, b) => b.price - a.price);
     else if (sort === "name") filtered.sort((a, b) => a.article.localeCompare(b.article, undefined, { sensitivity: "base", numeric: true }));
@@ -250,7 +250,7 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
       if (product) { setOpen(product); return; }
     }
     resetFilters();
-    if (hero.action === "category") { const dept = parseCategory(hero.category).department; if (FILTERS.some((f) => f === dept)) setFilter(dept as (typeof FILTERS)[number]); }
+    if (hero.action === "category") { const dept = parseCategory(catalogCategory(hero.category ?? "All")).department; if (FILTERS.some((f) => f === dept)) setFilter(dept as (typeof FILTERS)[number]); }
     document.getElementById("catalog-collection")?.scrollIntoView({ block: "start" });
   };
   const introduction = <section className={styles["welcome"]}>
@@ -269,7 +269,7 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
   </section>;
   const spotlightProducts = list.filter(p => p.sizes.some(s => s.available));
   const spotlightFirst = presentation.gallery_enabled && spotlightProducts.length > 0;
-  const banner = data.hero ? <CatalogHero priority={!spotlightFirst} theme={presentation.theme ?? "studio"} hero={{ ...data.hero, motion: data.hero.motion && presentation.motion_enabled }} onAction={heroAction} fallback={introduction} /> : <BlurReveal enabled={presentation.motion_enabled}>{introduction}</BlurReveal>;
+  const banner = /^fresh pairs\b/i.test(data.hero?.heading.trim() ?? "") ? null : data.hero ? <CatalogHero priority={false} theme={presentation.theme ?? "studio"} hero={{ ...data.hero, motion: data.hero.motion && presentation.motion_enabled }} onAction={heroAction} fallback={introduction} /> : <BlurReveal enabled={presentation.motion_enabled}>{introduction}</BlurReveal>;
 
   return (
     <div className={styles["store"]} data-spotlight-first={spotlightFirst} data-theme={dark ? "dark" : "light"} data-palette={presentation.theme ?? "studio"} data-tone={presentation.category_accents ? filter : "All"} data-motion={presentation.motion_enabled}>
@@ -297,7 +297,6 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
       {pendingOrder && <div role="alert" className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 border-b px-4 py-3 text-sm"><p>An earlier order response was not confirmed. Recover it before placing another order.</p><Button variant="outline" onClick={() => { setRecoveryNonce(n=>n+1);setOpen(pendingOrder.product); }}>Recover saved order</Button></div>}
 
       <CatalogWelcome shopName={shop.name} motionEnabled={presentation.motion_enabled} hasSpotlight={spotlightFirst} />
-      {!spotlightFirst && banner}
 
       <div className={styles["discovery"]}>
         <div className={styles["discoveryInner"]}>
@@ -310,7 +309,12 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
           <nav className={styles.categories} aria-label={copy.categories} data-no-translate>
             {FILTERS.map((f) => (
               <button key={f} aria-label={t(f)} aria-pressed={filter === f}
-                onClick={() => { setFilter(f); setFsize("All"); setFstyle("All"); }}>
+                onClick={() => {
+                  setFilter(f);
+                  setFsize("All");
+                  setFstyle("All");
+                  window.scrollTo({ top: 0, behavior: presentation.motion_enabled && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant" });
+                }}>
                 {lang === "hindi" ? <span>{t(f)}</span> : <CatalogLetters text={t(f)} />}
               </button>
             ))}
@@ -334,9 +338,9 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
         <CatalogCollectionFilters groups={sizeGroups} size={fsize} setSize={setFsize} sort={sort} setSort={setSort}
           styleGroups={styleGroups} selectedStyle={fstyle} setStyle={value => { setFstyle(value); setFsize("All"); }}
           onClear={() => { setFsize("All"); setFstyle("All"); setSort("default"); }} />
-        <CatalogProductGrid motionEnabled={presentation.motion_enabled} prioritizeFirst={!spotlightFirst && !data.hero} products={list} onOpen={openProduct} />
+        <CatalogProductGrid motionEnabled={presentation.motion_enabled} prioritizeFirst={!spotlightFirst} products={list} onOpen={openProduct} />
         {list.length === 0 && <div className={styles["empty"]}><Search aria-hidden="true" /><h3>No designs found.</h3><p>Try another search or category.</p><button onClick={resetFilters} data-no-translate>{copy.reset}</button></div>}
-        {spotlightFirst && banner}
+        {banner}
         {shop.phone && <section className={styles["pairRequest"]} aria-labelledby="pair-request-title">
             <h2 id="pair-request-title">Looking for a specific style or size?</h2>
             <p>Share your preferred style and size with us. We’ll check availability and suggest suitable options.</p>

@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import styles from "./catalog-hero-preview.module.css";
 
-const CATEGORIES = ["All", "Gents", "Ladies", "Boys", "Kids"];
+const CATEGORIES = ["All", "Gents", "Ladies", "Kids"];
 /** Mounted only inside owner Settings. Public visitors receive no editor code or settings query. */
 export function CatalogHeroPreview({ previewTheme = "studio" }: { previewTheme?: CatalogThemeId }) {
   const qc = useQueryClient();

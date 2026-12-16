@@ -6,12 +6,12 @@ export function catalogStyleMatches(category: string, value: string) {
   const parsed = parseCategory(category);
   return value === "All" || value === catalogStyleValue(parsed.department, parsed.subcategory);
 }
-/** Only styles actually saved for visible adult products; never guess from article names. */
+/** Only styles actually saved for visible products; never guess from article names. */
 export function catalogStyleGroups(
   products: { category: string }[],
   department: string,
 ): CatalogStyleGroup[] {
-  return ["Men", "Women"]
+  return ["Men", "Women", "Kids"]
     .map((group) => ({
       department: group,
       styles: [
