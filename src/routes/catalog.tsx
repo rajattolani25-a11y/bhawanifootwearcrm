@@ -32,12 +32,12 @@ import reservationStyles from "@/components/catalog-reservation.module.css";
 import { Await, createFileRoute } from "@tanstack/react-router";
 import { type CSSProperties, lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 const CatalogShowcase = lazy(() => import("@/components/CatalogShowcase").then(module => ({ default: module.CatalogShowcase })));
-import { ArrowLeft, ArrowRight, Camera, Check, Clock, Globe, HelpCircle, Info, Share2, MapPin, MessageCircle, Moon, Package, Phone, Search, ShieldCheck, ShoppingBag, ShoppingCart, Sun, Store, Truck, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, Clock, Globe, HelpCircle, Info, Share2, MapPin, MessageCircle, Moon, Package, Phone, Search, ShieldCheck, ShoppingBag, ShoppingCart, Sun, Store, Truck, X } from "lucide-react";
 import styles from "./catalog.module.css";
 
 import { CatalogProductGallery } from "@/components/CatalogProductGallery";
 import { CatalogHero } from "@/components/CatalogHero";
-import { checkCoupon, createBooking, getCatalog, trackOrder, type BookingResult, type CatalogProduct, type CatalogShop, type CatalogData, type Fulfillment, type TrackResult } from "@/lib/catalog.functions";
+import { checkCoupon, createBooking, getCatalog, type BookingResult, type CatalogProduct, type CatalogShop, type CatalogData, type Fulfillment } from "@/lib/catalog.functions";
 import { LanguageProvider, useLang, type AppLanguage } from "@/lib/i18n";
 import { enquiryText, proofText } from "@/lib/order-messages";
 import { inr } from "@/lib/modules";
@@ -372,7 +372,7 @@ export function CatalogView({ data: initialData }: { data: CatalogData }) {
         </DialogContent>
       </Dialog>
       <ProductDialog key={`${open?.id ?? "none"}:${recoveryNonce}`} dark={dark} motionEnabled={presentation.motion_enabled} product={open} all={products} onPick={p=>{setCheckoutSelection(null);setOpen(p);}} shop={shop} offerCode={ticket && open && (ticket.audience === "all" || parseCategory(open.category).department.toLowerCase() === ticket.audience) ? ticket.code : data.offer?.code ?? ""} cartItem={checkoutSelection} onQuote={rememberQuote} onDiscardDeal={dismissQuote} onClose={closeProduct} onTrack={(no) => { setOpen(null); setTrack(no); }} />
-      {track !== null && <TrackDialog motionEnabled={presentation.motion_enabled} initial={track} onClose={() => setTrack(null)} />}
+      {track !== null && <Suspense fallback={<CommerceLoading title="Track order" motionEnabled={presentation.motion_enabled} onClose={() => setTrack(null)} />}><TrackDialog contact={waTo(shop.phone,"Hello, I need help with my order.")} dark={dark} motionEnabled={presentation.motion_enabled} initial={track} onClose={() => setTrack(null)} /></Suspense>}
     </div>
   );
 }
@@ -383,10 +383,7 @@ const CATALOG_COPY: Record<AppLanguage, { eyebrow: string; heading: string; sear
   hinglish: { eyebrow: "HAR DIN KE LIYE ACHHE FOOTWEAR.", heading: "Apni pasand ki jodi chunein.", search: "Footwear ya brand khojein", photo: "Photo ke baare mein WhatsApp par poochein", categories: "Footwear categories", reset: "Saare filters hatayein", shop: "Shop", orders: "Orders", help: "Madad", about: "Hamari dukaan", aboutNav: "About", navigation: "Catalog navigation" },
 };
 
-const STEPS_PICKUP = ["pending", "confirmed", "packed", "picked"];
-const STEPS_DELIVERY = ["pending", "confirmed", "packed", "shipped", "delivered"];
-const STATUS_LABEL: Record<string, string> = { pending: "Order placed", confirmed: "Payment confirmed", packed: "Packed", shipped: "Out for delivery", delivered: "Delivered", picked: "Picked up", cancelled: "Cancelled", expired: "Cancelled (not paid)", refund_pending: "Cancelled — refund pending", refunded: "Refund sent (recorded)" };
-const TYPE_LABEL: Record<string, string> = { pickup: "Store pickup", local: "Local delivery", outside: "Outside Jabalpur delivery" };
+const TrackDialog = lazy(() => import("@/components/CatalogTracking"));
 
 const TYPE_WORDS = ["sneaker", "running", "sports", "loafer", "sandal", "slipper", "flip", "slide", "boot", "formal", "belly", "ballerina", "clog", "crocs", "heel", "wedge", "juti", "mojari", "kolhapuri", "school", "canvas", "floater"];
 function similarTo(p: CatalogProduct, all: CatalogProduct[]) {
@@ -639,52 +636,5 @@ export function ProductDialog({ product, all, onPick, shop, onClose, onTrack, of
         {step!=="view"&&quoteForTimer&&<footer className={commerce["footer"]}><DealTimer deal={quoteForTimer} onExpired={()=>setDealExpiry(true)}/></footer>}
       </DialogContent>
     </Dialog>}</>
-  );
-}
-
-function TrackDialog({ initial, onClose, motionEnabled }: { initial: string; onClose: () => void; motionEnabled: boolean }) {
-  const [no, setNo] = useState(initial);
-  const [mobile, setMobile] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
-  const [tracked, setR] = useState<TrackResult | import("@/lib/catalog-cart-checkout").CartOrderResult | undefined>(undefined);
-  const cartTrack=tracked&&"orders"in tracked?tracked:null;
-  const r=tracked&&!cartTrack?tracked as TrackResult:undefined;
-  async function check() {
-    setBusy(true); setErr("");
-    try { const x = await trackOrder({ data: { bookingNo: no, mobile: mobile.replace(/[\s-]/g, "") } }); if (!x) setErr("No order found. Check the order no. and mobile number."); setR(x); }
-    catch { setErr("No order found. Check the order no. and mobile number."); }
-    finally { setBusy(false); }
-  }
-  const steps = r ? (r.fulfillment === "pickup" ? STEPS_PICKUP : STEPS_DELIVERY) : [];
-  const closed = r && ["cancelled", "expired", "refund_pending", "refunded"].includes(r.status);
-  const idx = r ? steps.indexOf(r.status) : -1;
-  const when = (s: string) => r?.history?.filter((h) => h.status === s).pop()?.at;
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className={`${styles["dialog"]} max-h-[92vh] overflow-y-auto sm:max-w-md`}>
-        <DialogHeader><DialogTitle>Track your order</DialogTitle></DialogHeader>
-        <Input value={no} onChange={(e) => setNo(e.target.value.toUpperCase())} placeholder="Order no. (e.g. BK-1004-AB12)" className="h-11" />
-        <Input value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="Mobile number" inputMode="numeric" maxLength={14} className="h-11" />
-        {err && <p className="text-sm text-destructive">{err}</p>}
-        {busy && <CatalogLoading compact label="Checking order status…" motionEnabled={motionEnabled} />}
-        <Button disabled={busy || no.trim().length < 4 || mobile.replace(/\D/g, "").length < 10} onClick={check} className="h-11">{busy ? "Please wait…" : "Check status"}</Button>
-        {cartTrack && <div className="space-y-3"><p className="font-semibold" data-no-translate>{cartTrack.cart_no}</p>{cartTrack.orders.map(item=><article key={item.booking_no} className="rounded-lg border p-3 text-sm"><strong data-no-translate>{item.product}</strong><p><span>Size</span> {item.size} · <span data-no-translate>{item.color}</span></p><p>{STATUS_LABEL[item.status]??item.status}</p><p>{inr(item.price)} · <span data-no-translate>{item.booking_no}</span></p></article>)}</div>}
-        {r && <div className="space-y-3 rounded-lg border p-4 text-sm">
-          <div className="flex justify-between gap-2"><div><p className="font-semibold" data-no-translate>{r.product}</p><p className="text-muted-foreground"><span>Size</span> {r.size} · <span>{TYPE_LABEL[r.fulfillment]}</span></p></div><p className="font-display font-bold">{inr(r.advance)}</p></div>
-          {closed ? <p className="rounded-md bg-destructive/10 p-2 font-semibold text-destructive">{STATUS_LABEL[r.status]}</p> :
-            <ol className="space-y-3">
-              {steps.map((s, i) => {
-                const done = i <= idx; const at = when(s);
-                return <li key={s} className="flex items-start gap-3">
-                  <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${done ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>{done && <Check className="h-3 w-3" />}</span>
-                  <span><span className={`block ${done ? "font-semibold" : "text-muted-foreground"}`}>{s === "packed" && r.fulfillment === "pickup" ? "Ready for pickup" : STATUS_LABEL[s]}</span>{at && <span className="block text-xs text-muted-foreground">{new Date(at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>}</span>
-                </li>;
-              })}
-            </ol>}
-          {r.status === "pending" && <p className="text-xs text-muted-foreground">Waiting for payment. Please pay within 30 minutes, otherwise the pair is released.</p>}
-        </div>}
-      </DialogContent>
-    </Dialog>
   );
 }
